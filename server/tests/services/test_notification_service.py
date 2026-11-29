@@ -6,9 +6,14 @@ from flaskr.database import DecisionDataHandler
 from flaskr.database.handlers import UserDataHandler
 from flaskr.database.handlers.notification_offset_data_handler import NotificationOffsetDataHandler
 from flaskr.models import MeetingAgenda
+from flaskr.services.notifications.handlers import handlers
 from flaskr.services.notifications.notification_service import NotificationService
 from flaskr.services.notifications.notification_type import NotificationType
 import flaskr.services.notifications.notification_service as notification_service_module
+
+
+def test_each_notification_type_has_a_handler():
+    assert len(handlers) == len(NotificationType)
 
 
 def test_add_notification_persists_target_and_scheduled_notifications(app):
