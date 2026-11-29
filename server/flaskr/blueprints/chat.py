@@ -55,7 +55,13 @@ def leave_chat(chatId):
 @on_exception(statusCode=403)
 def send_message(chatId, content):
     message = ChatDataHandler.send_message(chatId, g.user_id, content)
-    NotificationService.add_notification(NotificationType.ChatMessageSent.value, g.org_id, chatId)
+    NotificationService.add_notification(
+        NotificationType.ChatMessageSent.value,
+        orgId=g.org_id,
+        chatId=chatId,
+        senderId=g.user_id,
+        messageId=message.id,
+    )
     return jsonify(message.to_dict()), 201
 
 
