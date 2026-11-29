@@ -24,6 +24,13 @@ def test_create_chat_is_atomic_when_participant_is_invalid(app):
     assert read_query("SELECT id FROM chats;") == []
 
 
+def test_get_chat_by_id(app):
+    chat_id = ChatDataHandler.create_chat("Super Chat", [1, 2])
+
+    assert ChatDataHandler.get_chat(chat_id) == (chat_id, "Super Chat")
+    assert ChatDataHandler.get_chat(999999) is None
+
+
 def test_is_active_participant(app):
     chat_id = ChatDataHandler.create_chat("Name", [1, 2, 4])
     ChatDataHandler.create_chat("Name", [3])

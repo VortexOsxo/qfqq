@@ -29,7 +29,7 @@ def test_create_chat_adds_creator_and_participants(client):
     ) == [(1,), (2,), (3,)]
     assert read_query("SELECT chatName FROM chats WHERE id = %s;", (chat_id,)) == [("Test chat",)]
     response = client.get("/chats", headers=get_auth_headers(client))
-    assert response.json == [{"id": chat_id, "chatName": "Test chat"}]
+    assert response.json == [{"id": chat_id, "chatName": "Test chat", "userIds": [1, 2, 3]}]
 
 
 def test_direct_chat_reuses_existing_chat_for_both_users(client):
@@ -45,7 +45,22 @@ def test_direct_chat_reuses_existing_chat_for_both_users(client):
     assert first.status_code == 200
     assert second.status_code == 200
     assert first.json["id"] == second.json["id"] == legacy_id
+    assert set(first.json["userIds"]) == {1, 2}
+    assert set(second.json["userIds"]) == {1, 2}
     assert read_query("SELECT COUNT(*) FROM chats;") == [(1,)]
+
+
+def test_direct_chat_list_contains_participants_for_both_users(client):
+    response = client.post(
+        "/chats", json={"chatName": "Bob", "userIds": [2]},
+        headers=get_auth_headers(client),
+    )
+    assert response.status_code == 201
+    chat_id = response.json["id"]
+    assert set(response.json["userIds"]) == {1, 2}
+    for user_id in (1, 2):
+        response = client.get("/chats", headers=get_auth_headers(client, user_id=user_id))
+        assert response.json == [{"id": chat_id, "chatName": "direct-chat", "userIds": [1, 2]}]
 
 
 def test_three_person_chat_remains_a_group_if_someone_left(client):
@@ -58,8 +73,8 @@ def test_three_person_chat_remains_a_group_if_someone_left(client):
     assert response.status_code == 201
     assert response.json["id"] != group_id
     assert client.get("/chats", headers=get_auth_headers(client)).json == [
-        {"id": group_id, "chatName": "Group name"},
-        {"id": response.json["id"], "chatName": "Bob Jones"},
+        {"id": group_id, "chatName": "Group name", "userIds": [1, 2, 3]},
+        {"id": response.json["id"], "chatName": "direct-chat", "userIds": [1, 2]},
     ]
 
 
@@ -93,7 +108,7 @@ def test_get_chats_returns_only_active_chats_for_user(client):
     response = client.get("/chats", headers=get_auth_headers(client, user_id=1))
 
     assert response.status_code == 200
-    assert response.json == [{"id": active_chat_id, "chatName": "Active chat"}]
+    assert response.json == [{"id": active_chat_id, "chatName": "Active chat", "userIds": [1, 2, 4]}]
 
 
 def test_get_chats_requires_authentication(client):
