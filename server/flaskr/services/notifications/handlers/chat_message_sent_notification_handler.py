@@ -21,19 +21,19 @@ _STRINGS = {
 class ChatMessageSentNotificationHandler:
     type = NotificationType.ChatMessageSent.value
 
-    def create(self, orgId, chatId: int) -> tuple[NotificationTarget, list[ScheduledNotification]]:
+    def create(self, orgId, chatId: int, senderId: int, messageId: int) -> tuple[NotificationTarget, list[ScheduledNotification]]:
         target = NotificationTarget(
-            id=0, orgId=orgId, targetId=chatId, type=self.type, eventAt=datetime.now()
+            id=0, orgId=orgId, targetId=messageId, type=self.type, eventAt=datetime.now()
         )
 
         set_tenant(target.orgId)
-        active_participants = ChatDataHandler.get_active_participants(target.targetId)
+        active_participants = ChatDataHandler.get_active_participants(chatId)
 
         notifications = [
             ScheduledNotification(
                 id=0, userId=userId, targetId=target.id, nOffset=timedelta()
             )
-            for userId in active_participants
+            for userId in active_participants if userId != senderId
         ]
         return target, notifications
 
