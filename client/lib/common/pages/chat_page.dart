@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qfqq/common/providers/chats_provider.dart';
+import 'package:qfqq/common/providers/users_provider.dart';
+import 'package:qfqq/common/services/auth_service.dart';
 import 'package:qfqq/common/utils/platform.dart';
 import 'package:qfqq/common/widgets/chat_page/chat_list.dart';
 import 'package:qfqq/common/widgets/chat_page/chat_message_input.dart';
@@ -32,7 +34,18 @@ class _ChatPageState extends ConsumerState<ChatPage> {
             )
             : Column(
               children: [
-                _buildHeader(context, selectedChat.name, loc),
+                _buildHeader(
+                  context,
+                  chatDisplayName(
+                    selectedChat,
+                    ref.watch(usersProvider),
+                    ref.watch(
+                      authStateProvider.select((state) => state.user?.id),
+                    ),
+                    loc,
+                  ),
+                  loc,
+                ),
                 const Divider(height: 1),
                 if (isMobile) ...[
                   MobileChatSelector(chats: chats),

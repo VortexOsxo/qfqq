@@ -5,6 +5,8 @@ from flaskr.database import ChatDataHandler, UserDataHandler
 from flaskr.errors import InputError
 from flaskr.services.inputs import IntValidator, LambdaBuilder, StringValidator, TypedListValidator, input_middleware
 
+from flaskr.services.notifications.notification_service import NotificationService
+from flaskr.services.notifications.notification_type import NotificationType
 
 chats_bp = Blueprint("chats", __name__, url_prefix="/chats")
 chats_bp.before_request(login_required)
@@ -13,7 +15,10 @@ chats_bp.before_request(login_required)
 @chats_bp.get("")
 def get_chats():
     chats = ChatDataHandler.get_chats(g.user_id)
-    return jsonify([{"id": chatId, "chatName": chatName} for chatId, chatName in chats])
+    return jsonify([
+        {"id": chatId, "chatName": chatName, "userIds": userIds}
+        for chatId, chatName, userIds in chats
+    ])
 
 
 @chats_bp.post("")
@@ -35,7 +40,7 @@ def create_chat(chatName, userIds):
     else:
         chatId = ChatDataHandler.create_chat(chatName, userIds)
         created = True
-    return jsonify({"id": chatId, "chatName": chatName}), 201 if created else 200
+    return jsonify({"id": chatId, "chatName": chatName, "userIds": userIds}), 201 if created else 200
 
 
 @chats_bp.delete("/<int:chatId>/participants/me")
@@ -50,6 +55,7 @@ def leave_chat(chatId):
 @on_exception(statusCode=403)
 def send_message(chatId, content):
     message = ChatDataHandler.send_message(chatId, g.user_id, content)
+    NotificationService.add_notification(NotificationType.ChatMessageSent.value, g.org_id, chatId)
     return jsonify(message.to_dict()), 201
 
 
