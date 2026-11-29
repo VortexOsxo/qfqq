@@ -47,14 +47,12 @@ class ChatDataHandler:
         return chatId
 
     @classmethod
-    def get_chats(cls, userId: int) -> list[tuple[int, str]]:
+    def get_chats(cls, userId: int) -> list[tuple[int, str, list[int]]]:
         rows = read_query(
-            "SELECT c.id, COALESCE(otherUser.firstName || ' ' || otherUser.lastName, c.chatName) FROM chats c "
+            "SELECT c.id, c.chatName, "
+            "ARRAY(SELECT p.userId FROM chatsUsers p WHERE p.chatId = c.id ORDER BY p.userId) "
+            "FROM chats c "
             "JOIN chatsUsers cu ON cu.chatId = c.id "
-            "LEFT JOIN chatsUsers otherParticipant ON otherParticipant.chatId = c.id "
-            "AND (SELECT COUNT(*) FROM chatsUsers participants WHERE participants.chatId = c.id) = 2 "
-            "AND otherParticipant.userId <> cu.userId "
-            "LEFT JOIN public.users otherUser ON otherUser.id = otherParticipant.userId "
             "WHERE cu.userId = %s AND cu.leftAt IS NULL ORDER BY c.id;",
             (userId,),
         )

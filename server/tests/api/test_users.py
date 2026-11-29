@@ -2,7 +2,7 @@ from datetime import timedelta
 
 from tests.api.utils import get_auth_headers
 from flaskr.database.handlers.notification_offset_data_handler import NotificationOffsetDataHandler
-
+from flaskr.services.notifications.notification_type import NotificationType
 
 def test_get_users_permissions(client):
     headers = get_auth_headers(client)
@@ -115,7 +115,7 @@ def test_get_user_notifications_offset(client):
     assert response.status_code == 200
     body = response.get_json()
 
-    assert len(body) == 4
+    assert len(body) == 1 + len(NotificationType)
 
     assert body[0]['type'] == 'DecisionDue'
     assert body[0]['offset'] == 60*60*24
