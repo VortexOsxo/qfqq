@@ -1,0 +1,189 @@
+name: iOS TestFlight
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_number:
+        description: New build number for this app version in App Store Connect
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: client
+    env:
+      IOS_BUNDLE_ID: ${{ vars.IOS_BUNDLE_ID }}
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.1'
+          channel: stable
+
+      - name: Install dependencies and generate localization
+        run: |
+          flutter pub get --enforce-lockfile
+          dart run intl_utils:generate
+
+      - name: Configure App Store signing
+        shell: bash
+        env:
+          IOS_CERTIFICATE_BASE64: ${{ secrets.IOS_CERTIFICATE_BASE64 }}
+          IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+          IOS_PROFILE_BASE64: ${{ secrets.IOS_PROFILE_BASE64 }}
+          IOS_DART_DEFINES: ${{ secrets.IOS_DART_DEFINES }}
+        run: |
+          set -euo pipefail
+          for name in IOS_CERTIFICATE_BASE64 IOS_CERTIFICATE_PASSWORD IOS_PROFILE_BASE64 IOS_DART_DEFINES IOS_BUNDLE_ID; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::$name is required"
+              exit 1
+            fi
+          done
+
+          python3 - <<'PY'
+          import base64
+          import json
+          import os
+          from pathlib import Path
+
+          temp = Path(os.environ["RUNNER_TEMP"])
+          for name, filename in (
+              ("IOS_CERTIFICATE_BASE64", "ios-certificate.p12"),
+              ("IOS_PROFILE_BASE64", "ios-profile.mobileprovision"),
+          ):
+              (temp / filename).write_bytes(base64.b64decode(os.environ[name], validate=True))
+          defines = json.loads(os.environ["IOS_DART_DEFINES"])
+          if not isinstance(defines, dict) or any(
+              not isinstance(defines.get(key), str) or not defines[key]
+              for key in ("API_URL", "WEBSOCKET_URL", "VERSION")
+          ):
+              raise ValueError("IOS_DART_DEFINES must contain non-empty API_URL, WEBSOCKET_URL and VERSION strings")
+          (temp / "ios-dart-defines.json").write_text(json.dumps(defines))
+          PY
+
+          security cms -D -i "$RUNNER_TEMP/ios-profile.mobileprovision" -o "$RUNNER_TEMP/ios-profile.plist"
+          python3 - <<'PY'
+          import os
+          import plistlib
+          from pathlib import Path
+
+          temp = Path(os.environ["RUNNER_TEMP"])
+          with (temp / "ios-profile.plist").open("rb") as f:
+              profile = plistlib.load(f)
+          team = profile["TeamIdentifier"][0]
+          app_id = profile["Entitlements"]["application-identifier"]
+          expected = f'{profile["ApplicationIdentifierPrefix"][0]}.{os.environ["IOS_BUNDLE_ID"]}'
+          if app_id != expected:
+              raise ValueError(f"Provisioning profile application identifier must be {expected}")
+          if (profile["Entitlements"].get("get-task-allow")
+                  or profile.get("ProvisionedDevices")
+                  or profile.get("ProvisionsAllDevices")):
+              raise ValueError("Provisioning profile must be an App Store Connect distribution profile")
+          uuid = profile["UUID"]
+          with (temp / "ios-export-options.plist").open("wb") as f:
+              plistlib.dump({
+                  "method": "app-store-connect",
+                  "signingStyle": "manual",
+                  "teamID": team,
+                  "signingCertificate": "Apple Distribution",
+                  "provisioningProfiles": {os.environ["IOS_BUNDLE_ID"]: uuid},
+              }, f)
+          with open(os.environ["GITHUB_ENV"], "a") as f:
+              f.write(f"IOS_TEAM_ID={team}\nIOS_PROFILE_UUID={uuid}\n")
+          PY
+
+          KEYCHAIN_PATH="$RUNNER_TEMP/ios-signing.keychain-db"
+          KEYCHAIN_PASSWORD="$(openssl rand -base64 32)"
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security import "$RUNNER_TEMP/ios-certificate.p12" -k "$KEYCHAIN_PATH" -P "$IOS_CERTIFICATE_PASSWORD" -T /usr/bin/codesign -T /usr/bin/security
+          security set-key-partition-list -S apple-tool:,apple: -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security list-keychains -d user -s "$KEYCHAIN_PATH"
+
+          PROFILE_UUID="$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$RUNNER_TEMP/ios-profile.plist")"
+          mkdir -p "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
+          cp "$RUNNER_TEMP/ios-profile.mobileprovision" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/$PROFILE_UUID.mobileprovision"
+
+      - name: Build signed release IPA
+        shell: bash
+        env:
+          BUILD_NUMBER: ${{ inputs.build_number }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$BUILD_NUMBER" =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error::Build number must be a positive integer"
+            exit 1
+          fi
+          ruby - <<'RUBY'
+          require 'xcodeproj'
+
+          project = Xcodeproj::Project.open('ios/Runner.xcodeproj')
+          target = project.targets.find { |t| t.name == 'Runner' }
+          abort 'Runner target not found' unless target
+          config = target.build_configurations.find { |c| c.name == 'Release' }
+          abort 'Runner Release configuration not found' unless config
+          config.build_settings['PRODUCT_BUNDLE_IDENTIFIER'] = ENV.fetch('IOS_BUNDLE_ID')
+          config.build_settings['DEVELOPMENT_TEAM'] = ENV.fetch('IOS_TEAM_ID')
+          config.build_settings['CODE_SIGN_STYLE'] = 'Manual'
+          config.build_settings['CODE_SIGN_IDENTITY'] = 'Apple Distribution'
+          config.build_settings['PROVISIONING_PROFILE_SPECIFIER'] = ENV.fetch('IOS_PROFILE_UUID')
+          project.save
+          RUBY
+          flutter build ipa --release --build-number="$BUILD_NUMBER" \
+            --dart-define-from-file="$RUNNER_TEMP/ios-dart-defines.json" \
+            --export-options-plist="$RUNNER_TEMP/ios-export-options.plist"
+
+      - name: Upload to App Store Connect
+        shell: bash
+        env:
+          APP_STORE_CONNECT_API_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          for name in APP_STORE_CONNECT_API_KEY APP_STORE_CONNECT_KEY_ID APP_STORE_CONNECT_ISSUER_ID; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::$name is required"
+              exit 1
+            fi
+          done
+          if [[ ! "$APP_STORE_CONNECT_KEY_ID" =~ ^[A-Za-z0-9]+$ ]]; then
+            echo "::error::App Store Connect Key ID must be alphanumeric"
+            exit 1
+          fi
+          shopt -s nullglob
+          ipa_files=(build/ios/ipa/*.ipa)
+          if [[ ${#ipa_files[@]} -ne 1 ]]; then
+            echo "::error::Expected exactly one exported IPA"
+            exit 1
+          fi
+          umask 077
+          export API_PRIVATE_KEYS_DIR="$RUNNER_TEMP"
+          trap 'rm -f "$API_PRIVATE_KEYS_DIR/AuthKey_$APP_STORE_CONNECT_KEY_ID.p8"' EXIT
+          printf '%s\n' "$APP_STORE_CONNECT_API_KEY" > "$API_PRIVATE_KEYS_DIR/AuthKey_$APP_STORE_CONNECT_KEY_ID.p8"
+          xcrun altool --use-old-altool --upload-app --type ios --file "${ipa_files[0]}" \
+            --apiKey "$APP_STORE_CONNECT_KEY_ID" --apiIssuer "$APP_STORE_CONNECT_ISSUER_ID"
+
+      - name: Remove signing material
+        if: always()
+        shell: bash
+        run: |
+          if [[ -f "$RUNNER_TEMP/ios-signing.keychain-db" ]]; then
+            security delete-keychain "$RUNNER_TEMP/ios-signing.keychain-db"
+          fi
+          if [[ -n "${IOS_PROFILE_UUID:-}" ]]; then
+            rm -f "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/$IOS_PROFILE_UUID.mobileprovision"
+          fi
+          rm -f "$RUNNER_TEMP/ios-certificate.p12" "$RUNNER_TEMP/ios-profile.mobileprovision" \
+            "$RUNNER_TEMP/ios-profile.plist" "$RUNNER_TEMP/ios-dart-defines.json" "$RUNNER_TEMP/ios-export-options.plist"

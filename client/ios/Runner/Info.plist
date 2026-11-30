@@ -6,6 +6,10 @@
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Qfqq n'utilise pas la caméra. Une bibliothèque de sélection de fichiers contient du code de caméra que Qfqq n'utilise pas.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Qfqq n'utilise pas votre position. Une bibliothèque intégrée contient du code de localisation que Qfqq n'utilise pas.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Qfqq accède à vos photos uniquement si vous choisissez d'y joindre ou d'y enregistrer un fichier.</string>
 	<key>CFBundleDisplayName</key>
