@@ -28,7 +28,10 @@ String? getTitleForRoute(BuildContext context, GoRouterState state) {
     case '/decisions/:id':
       return loc.decisionViewPageTitle;
     case '/chat':
+    case '/chat/view':
       return loc.chatPageTitle;
+    case '/chat/create':
+      return loc.chatCreateNew;
     case '/projects':
       return loc.projectPageTitle;
     case '/projects/creation':

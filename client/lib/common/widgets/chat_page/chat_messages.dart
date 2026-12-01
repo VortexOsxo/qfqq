@@ -24,8 +24,8 @@ class ChatMessages extends ConsumerWidget {
     final messages = ref.watch(chatMessagesProvider(chatId));
 
     return messages.when(
-      skipLoadingOnRefresh: false,
-      skipLoadingOnReload: false,
+      skipLoadingOnRefresh: true,
+      skipLoadingOnReload: true,
       loading: () => const Center(child: CircularProgressIndicator()),
       error:
           (error, stackTrace) => Center(
