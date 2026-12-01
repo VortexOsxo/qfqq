@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:qfqq/common/pages/chat_page.dart';
+import 'package:qfqq/desktop/pages/chat_page.dart';
 import 'package:qfqq/common/pages/organizations/organization_invite_page.dart';
 import 'package:qfqq/common/pages/organizations/organization_page.dart';
 import 'package:qfqq/common/router.dart';
