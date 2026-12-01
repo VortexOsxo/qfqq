@@ -394,6 +394,12 @@
 
   "profilePageTitle": "Profil",
   "profilePageLogout": "Déconnexion",
+  "profilePageDeleteAccount": "Supprimer le compte",
+  "profilePageDeleteAccountTitle": "Supprimer votre compte ?",
+  "profilePageDeleteAccountMessage": "Cette action supprime définitivement les données de votre compte et vos appartenances aux organisations. Elle est irréversible.",
+  "profilePageDeleteAccountPassword": "Saisissez votre mot de passe pour confirmer",
+  "profilePageDeleteAccountInvalidCredentials": "Le mot de passe est incorrect.",
+  "profilePageDeleteAccountFailed": "Impossible de supprimer votre compte. Veuillez réessayer.",
   "profilePageLanguage": "Langue",
   "profilePageLanguageEnglish": "English",
   "profilePageLanguageFrench": "Français",

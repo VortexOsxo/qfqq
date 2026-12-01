@@ -17,6 +17,8 @@ class RequestEmailVerificationResult {
   const RequestEmailVerificationResult({this.bypass = false, this.error});
 }
 
+enum AccountDeletionResult { deleted, invalidCredentials, failed }
+
 final authStateProvider = StateNotifierProvider<AuthService, AuthState>(
   (ref) => AuthService(
     ref.read(qfqqHttpClientProvider),
@@ -149,6 +151,25 @@ class AuthService extends StateNotifier<AuthState> {
     _sessionTokenStore.token = null;
     state = AuthState();
     disconnectionNotifier.notify(state);
+  }
+
+  Future<AccountDeletionResult> deleteAccount(
+    String email,
+    String password,
+  ) async {
+    final response = await _httpClient.delete(
+      _httpClient.getUri('auth/account'),
+      headers: _headers,
+      body: jsonEncode({'email': email, 'password': password}),
+    );
+
+    if (response.statusCode == 204) {
+      return AccountDeletionResult.deleted;
+    }
+    if (response.statusCode == 401) {
+      return AccountDeletionResult.invalidCredentials;
+    }
+    return AccountDeletionResult.failed;
   }
 
   _onSuccessfulAuth(dynamic data, {bool stay= false, bool clear = false}) {

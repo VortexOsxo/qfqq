@@ -393,6 +393,12 @@
 
   "profilePageTitle": "Profile",
   "profilePageLogout": "Logout",
+  "profilePageDeleteAccount": "Delete account",
+  "profilePageDeleteAccountTitle": "Delete your account?",
+  "profilePageDeleteAccountMessage": "This permanently deletes your account data and removes your organization memberships. This action cannot be undone.",
+  "profilePageDeleteAccountPassword": "Enter your password to confirm",
+  "profilePageDeleteAccountInvalidCredentials": "The password is incorrect.",
+  "profilePageDeleteAccountFailed": "Could not delete your account. Please try again.",
   "profilePageLanguage": "Language",
   "profilePageLanguageEnglish": "English",
   "profilePageLanguageFrench": "Français",
