@@ -99,8 +99,6 @@ class ChatService extends StateNotifier<List<Chat>> {
   }
 
   void chatEventHandler(dynamic event) {
-    print('Client event: $event');
-
     if (event["type"] == "receiveMessage") {
       final chatId = event["chatId"] as int;
       _invalidateChatMessages(chatId);

@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:qfqq/common/providers/chats_provider.dart';
+import 'package:qfqq/common/providers/router_provider.dart';
 import 'package:qfqq/common/services/auth_service.dart';
+import 'package:qfqq/common/utils/platform.dart';
 import 'package:qfqq/common/widgets/reusables/selection_text_fields/users_text_field.dart';
 import 'package:qfqq/generated/l10n.dart';
 
 class CreateChatForm extends ConsumerStatefulWidget {
-  final Widget? chatSelector;
-
-  const CreateChatForm({super.key, this.chatSelector});
+  const CreateChatForm({super.key});
 
   @override
   ConsumerState<CreateChatForm> createState() => _CreateChatFormState();
@@ -39,6 +39,7 @@ class _CreateChatFormState extends ConsumerState<CreateChatForm> {
       if (result.chatId != null) {
         if (!mounted) return;
         ref.read(chatUiProvider.notifier).selectChat(result.chatId!);
+        if (isMobile) ref.read(routerProvider).pushReplacement('/chat/view');
       } else if (result.statusCode != 403 && messenger.mounted) {
         messenger.showSnackBar(SnackBar(content: Text(failureMessage)));
       }
@@ -84,10 +85,6 @@ class _CreateChatFormState extends ConsumerState<CreateChatForm> {
           ),
         ),
         const Divider(height: 1),
-        if (widget.chatSelector != null) ...[
-          widget.chatSelector!,
-          const Divider(height: 1),
-        ],
         Expanded(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(16),
@@ -123,9 +120,12 @@ class _CreateChatFormState extends ConsumerState<CreateChatForm> {
                       children: [
                         TextButton(
                           onPressed:
-                              () => ref
-                                  .read(chatUiProvider.notifier)
-                                  .setShowCreation(false),
+                              () {
+                                ref
+                                    .read(chatUiProvider.notifier)
+                                    .setShowCreation(false);
+                                if (isMobile) ref.read(routerProvider).pop();
+                              },
                           child: Text(loc.commonCancel),
                         ),
                         FilledButton(
