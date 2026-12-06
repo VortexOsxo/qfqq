@@ -17,10 +17,6 @@ final StateNotifierProvider<ChatService, List<Chat>> chatsProvider =
 
 const chatMessagesPageSize = 25;
 
-final chatMessagesLimitProvider = StateProvider.autoDispose.family<int, int>(
-  (ref, chatId) => chatMessagesPageSize,
-);
-
 final chatMessagesProvider = StateNotifierProvider
     .family<ChatMessagesService, ChatMessagesState, int>((ref, chatId) {
       final userId = ref.watch(authStateProvider.select((s) => s.user?.id)) ?? 0;
@@ -28,6 +24,7 @@ final chatMessagesProvider = StateNotifierProvider
         ref.read(qfqqHttpClientProvider),
         userId: userId,
         chatId: chatId,
+        pageSize: chatMessagesPageSize,
       );
     });
 

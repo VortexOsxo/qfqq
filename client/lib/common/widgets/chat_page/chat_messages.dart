@@ -22,8 +22,6 @@ class ChatMessages extends ConsumerWidget {
     final users = ref.watch(usersProvider);
     final currentUser = ref.watch(authStateProvider.select((state) => state.user));
 
-    final limit = ref.watch(chatMessagesLimitProvider(chatId));
-
     final messagesState = ref.watch(chatMessagesProvider(chatId));
     final messages = messagesState.messages;
     final lastSeen = messagesState.lastSeen;
@@ -37,10 +35,10 @@ class ChatMessages extends ConsumerWidget {
     final content = messages.isEmpty ? Center(child: Text(loc.chatMessagesEmpty)) : ListView.builder(
       reverse: true,
       padding: const EdgeInsets.all(16),
-      itemCount: messages.length + (messages.length == limit ? 1 : 0),
+      itemCount: messages.length + (messagesState.hasMore ? 1 : 0),
       itemBuilder: (context, index) {
         if (index == messages.length) {
-          return _expandButton(ref, loc);
+          return _expandButton(ref, loc, messagesState.isLoadingMore);
         }
         final message = messages[index];
 
@@ -50,12 +48,12 @@ class ChatMessages extends ConsumerWidget {
         if (index + 1 == messages.length && lastSeen == null) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [const Divider(), messageWidget],
+            children: [_unseenDivider(context, loc), messageWidget],
           );
         } else if (lastSeen?.messageId == message.id && index != 0) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [messageWidget, const Divider()],
+            children: [messageWidget, _unseenDivider(context, loc)],
           );
         }
 
@@ -80,11 +78,36 @@ class ChatMessages extends ConsumerWidget {
     );
   }
 
-  Widget _expandButton(WidgetRef ref, S loc) {
+  Widget _unseenDivider(BuildContext context, S loc) {
+    final theme = Theme.of(context);
+    final color = theme.colorScheme.primary;
+    return Row(
+      children: [
+        Expanded(child: Divider(color: color)),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: Text(
+            loc.chatMessagesUnseen,
+            style: theme.textTheme.labelMedium?.copyWith(color: color),
+          ),
+        ),
+        Expanded(child: Divider(color: color)),
+      ],
+    );
+  }
+
+  Widget _expandButton(WidgetRef ref, S loc, bool isLoadingMore) {
     return TextButton(
-      onPressed:
-          () => ref.read(chatMessagesLimitProvider(chatId).notifier).state += chatMessagesPageSize,
-      child: Text(loc.chatMessagesLoadOlder),
+      onPressed: isLoadingMore
+          ? null
+          : () => ref.read(chatMessagesProvider(chatId).notifier).loadMore(),
+      child: isLoadingMore
+          ? const SizedBox(
+              width: 16,
+              height: 16,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : Text(loc.chatMessagesLoadOlder),
     );
   }
 
