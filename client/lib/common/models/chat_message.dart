@@ -20,3 +20,17 @@ class ChatMessage {
     );
   }
 }
+
+class LastMessageSeen {
+  final int messageId;
+  final DateTime sentAt;
+
+  const LastMessageSeen({required this.messageId, required this.sentAt});
+
+  factory LastMessageSeen.fromJson(Map<String, dynamic> json) {
+    return LastMessageSeen(
+      messageId: json['messageId'] as int,
+      sentAt: DateTime.parse(json['sentAt'] as String),
+    );
+  }
+}

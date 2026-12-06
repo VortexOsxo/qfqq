@@ -197,7 +197,6 @@
   "chatMessageSend": "Send message",
   "chatMessageSendFailure": "Could not send the message. Please try again.",
   "chatMessagesEmpty": "No messages yet.",
-  "chatMessagesLoadFailure": "Could not load messages.",
   "chatMessagesLoadOlder": "Load older messages",
   "chatMessagesRefresh": "Refresh messages",
   "chatMessageUser": "User #{id}",

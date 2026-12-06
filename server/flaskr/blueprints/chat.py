@@ -13,12 +13,9 @@ chats_bp.before_request(login_required)
 
 
 @chats_bp.get("")
-def get_chats():
-    chats = ChatDataHandler.get_chats(g.user_id)
-    return jsonify([
-        {"id": chatId, "chatName": chatName, "userIds": userIds}
-        for chatId, chatName, userIds in chats
-    ])
+def get_user_chats():
+    chats = ChatDataHandler.get_user_chats(g.user_id)
+    return jsonify([chat.to_dict() for  chat in chats])
 
 
 @chats_bp.post("")
@@ -55,6 +52,7 @@ def leave_chat(chatId):
 @on_exception(statusCode=403)
 def send_message(chatId, content):
     message = ChatDataHandler.send_message(chatId, g.user_id, content)
+    ChatDataHandler.update_last_seen_message(chatId, g.user_id, message.id)
     NotificationService.add_notification(
         NotificationType.ChatMessageSent.value,
         orgId=g.org_id,
@@ -81,3 +79,42 @@ def get_messages(chatId):
 
     messages = ChatDataHandler.get_messages(chatId, offset, limit)
     return jsonify([message.to_dict() for message in messages])
+
+@chats_bp.get("/<int:chatId>/messages/unseen")
+def get_unseen_messages(chatId):
+    if not ChatDataHandler.is_active_participant(chatId, g.user_id):
+        return "", 403
+
+    try:
+        limit = int(request.args.get("limit", "50"))
+    except ValueError:
+        return jsonify({"error": "Limit must be a non-negative integer"}), 400
+
+    if not 0 <= limit <= 2**63 - 1:
+        return jsonify({"error": "Limit must be a non-negative integer"}), 400
+
+    messages, lastSeen = ChatDataHandler.get_unseen_messages(chatId, g.user_id, limit)
+    return jsonify({
+        "messages": [message.to_dict() for message in messages],
+        "lastSeen": lastSeen.to_dict() if lastSeen is not None else None
+    })
+
+
+@chats_bp.put("/<int:chatId>/participants/me/last-seen")
+@input_middleware(LambdaBuilder(("messageId", IntValidator(min_value=1, max_value=2**31 - 1))))
+@on_exception(statusCode=400)
+def update_last_seen_message(chatId, messageId):
+    if not ChatDataHandler.is_active_participant(chatId, g.user_id):
+        return "", 403
+
+    ChatDataHandler.update_last_seen_message(chatId, g.user_id, messageId)
+    return "", 204
+
+
+@chats_bp.get("/<int:chatId>/participants/me/last-seen")
+def get_last_seen_message(chatId):
+    if not ChatDataHandler.is_active_participant(chatId, g.user_id):
+        return "", 403
+
+    lastSeen = ChatDataHandler.get_user_last_seen_message(g.user_id, chatId)
+    return jsonify(lastSeen.to_dict() if lastSeen is not None else None)

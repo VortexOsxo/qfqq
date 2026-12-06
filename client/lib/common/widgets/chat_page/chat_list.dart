@@ -46,7 +46,24 @@ class ChatSidebar extends ConsumerWidget {
                         child: Material(
                           color: Colors.transparent,
                           child: ListTile(
-                            title: ChatDisplayName(chat: chat),
+                            title: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Flexible(child: ChatDisplayName(chat: chat)),
+                                if (!chat.isUpToDate)
+                                  Padding(
+                                    padding: const EdgeInsets.only(
+                                      left: 6,
+                                      top: 5,
+                                    ),
+                                    child: Icon(
+                                      Icons.circle,
+                                      size: 8,
+                                      color: colorScheme.primary,
+                                    ),
+                                  ),
+                              ],
+                            ),
                             selected: isSelected,
                             selectedTileColor: colorScheme.primary.withValues(
                               alpha: 0.16,
