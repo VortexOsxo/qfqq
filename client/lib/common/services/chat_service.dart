@@ -43,6 +43,9 @@ class ChatService extends StateNotifier<List<Chat>> {
       } else {
         state = [...state]..[index] = chat;
       }
+      if (response.statusCode == 201) {
+        WebSocketService.send('chat', 'newChat', {'chatId': chat.id});
+      }
       return (statusCode: response.statusCode, chatId: chat.id);
     }
 
@@ -64,6 +67,17 @@ class ChatService extends StateNotifier<List<Chat>> {
         data
             .map((item) => Chat.fromJson(item as Map<String, dynamic>))
             .toList();
+  }
+
+  void onMessageReceived(int chatId, bool isOutdated) {
+    final chatIndex = state.indexWhere((chat) => chat.id == chatId);
+    if (chatIndex == -1) return;
+
+    var chat = state[chatIndex];
+    if (isOutdated) {
+      chat = chat.setUpToDate(false);
+    }
+    state = [chat, ...state.where((existing) => existing.id != chatId)];
   }
 
   void updateIsUpToDate(int chatId, bool value) {

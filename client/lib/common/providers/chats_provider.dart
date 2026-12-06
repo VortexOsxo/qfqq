@@ -55,10 +55,10 @@ final initializeChatWebsocketHandlerProvider = Provider((ref) {
       final chatMsgsService = ref.read(chatMessagesProvider(chatId).notifier);
       chatMsgsService.onMessageReceived();
 
-      final selectedChatId = ref.read(chatUiProvider.select((s) => s.chatId));
-      if (selectedChatId != chatId) {
-        ref.read(chatsProvider.notifier).updateIsUpToDate(chatId, false);
-      }
+      final isOutdated = ref.read(chatUiProvider.select((s) => s.chatId)) != chatId;
+      ref.read(chatsProvider.notifier).onMessageReceived(chatId, isOutdated);
+    } else if (event["type"] == "chatCreated") {
+      ref.read(chatsProvider.notifier).loadChats();
     }
   }
 

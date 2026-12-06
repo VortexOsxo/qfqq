@@ -231,6 +231,28 @@ def test_get_user_chats_excludes_other_users_chats(app):
     assert ChatDataHandler.get_user_chats(1) == [ChatWithUpToDate(chat_id, "User chat", [1, 2], True)]
 
 
+def test_get_user_chats_orders_by_most_recent_activity(app):
+    older_chat_id = ChatDataHandler.create_chat("Older", [1, 2])
+    recent_chat_id = ChatDataHandler.create_chat("Recent", [1, 3])
+    empty_chat_id = ChatDataHandler.create_chat("Empty", [1, 4])
+    older_message = ChatDataHandler.send_message(older_chat_id, 2, "Older activity")
+    recent_message = ChatDataHandler.send_message(recent_chat_id, 3, "Recent activity")
+    write_query(
+        "UPDATE messages SET sentAt = %s WHERE id = %s;",
+        (older_message.sentAt, recent_message.id),
+    )
+    write_query(
+        "UPDATE messages SET sentAt = sentAt + INTERVAL '1 second' WHERE id = %s;",
+        (recent_message.id,),
+    )
+
+    assert ChatDataHandler.get_user_chats(1) == [
+        ChatWithUpToDate(recent_chat_id, "Recent", [1, 3], False),
+        ChatWithUpToDate(older_chat_id, "Older", [1, 2], False),
+        ChatWithUpToDate(empty_chat_id, "Empty", [1, 4], True),
+    ]
+
+
 def test_get_user_chats_not_up_to_date(unseen_chat):
     chat_id, _, _, latest = unseen_chat
 

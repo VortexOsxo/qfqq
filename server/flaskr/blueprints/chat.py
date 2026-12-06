@@ -37,7 +37,8 @@ def create_chat(chatName, userIds):
     else:
         chatId = ChatDataHandler.create_chat(chatName, userIds)
         created = True
-    return jsonify({"id": chatId, "chatName": chatName, "userIds": userIds}), 201 if created else 200
+    chat = next(chat for chat in ChatDataHandler.get_user_chats(g.user_id) if chat.id == chatId)
+    return jsonify(chat.to_dict()), 201 if created else 200
 
 
 @chats_bp.delete("/<int:chatId>/participants/me")
