@@ -147,11 +147,24 @@ class ChatDataHandler:
             result = conn.execute(
                 "UPDATE chatsUsers cu SET lastReadMessageId = m.id FROM messages m "
                 "WHERE cu.chatId = %s AND cu.userId = %s AND cu.leftAt IS NULL "
-                "AND m.id = %s AND m.chatId = cu.chatId;",
+                "AND m.id = %s AND m.chatId = cu.chatId "
+                "AND (cu.lastReadMessageId IS NULL OR EXISTS ("
+                "  SELECT 1 FROM messages previous "
+                "  WHERE previous.id = cu.lastReadMessageId "
+                "  AND (m.sentAt > previous.sentAt OR "
+                "       (m.sentAt = previous.sentAt AND m.id > previous.id))"
+                "));",
                 (chatId, userId, messageId),
             )
             if not result.rowcount:
-                raise ValueError("Inactive participant or message not found in this chat")
+                valid_update = conn.execute(
+                    "SELECT 1 FROM chatsUsers cu "
+                    "JOIN messages m ON m.chatId = cu.chatId AND m.id = %s "
+                    "WHERE cu.chatId = %s AND cu.userId = %s AND cu.leftAt IS NULL;",
+                    (messageId, chatId, userId),
+                ).fetchone()
+                if not valid_update:
+                    raise ValueError("Inactive participant or message not found in this chat")
 
     @classmethod
     def get_unseen_messages(cls, chatId: int, userId: int, limit: int):

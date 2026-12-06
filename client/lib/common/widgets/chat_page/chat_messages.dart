@@ -7,6 +7,7 @@ import 'package:qfqq/common/providers/chats_provider.dart';
 import 'package:qfqq/common/providers/users_provider.dart';
 import 'package:qfqq/common/services/auth_service.dart';
 import 'package:qfqq/common/utils/fromatting.dart';
+import 'package:qfqq/common/utils/is_id_valid.dart';
 import 'package:qfqq/common/widgets/chat_page/chat_read_tracker.dart';
 import 'package:qfqq/generated/l10n.dart';
 
@@ -31,7 +32,7 @@ class ChatMessages extends ConsumerWidget {
     final authService = ref.read(authStateProvider.notifier);
     final sessionId = authService.getSessionId();
 
-    ChatMessage? latestMessage = messages.isNotEmpty ? messages.first : null;
+    ChatMessage? latestMessage = findLatestValidMessage(messages);
 
     final content = messages.isEmpty ? Center(child: Text(loc.chatMessagesEmpty)) : ListView.builder(
       reverse: true,
@@ -127,5 +128,14 @@ class ChatMessages extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  ChatMessage? findLatestValidMessage(List<ChatMessage> messages) {
+    for (var message in messages) {
+      if (isIdValid(message.id)) {
+        return message;
+      }
+    }
+    return null;
   }
 }

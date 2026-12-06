@@ -33,10 +33,12 @@ class NotificationSettingsNotifier extends AsyncNotifier<NotificationSettingsSta
     NotificationType.meetingStart,
     NotificationType.meetingStarted,
     NotificationType.decisionDue,
+    NotificationType.chatMessageSent,
   ];
 
   static const List<NotificationType> typesWithoutOffset = [
     NotificationType.meetingStarted,
+    NotificationType.chatMessageSent
   ];
 
   static bool hasOffset(NotificationType type) =>!typesWithoutOffset.contains(type);
@@ -57,9 +59,9 @@ class NotificationSettingsNotifier extends AsyncNotifier<NotificationSettingsSta
     final offsets = await service.getNotificationOffsets();
 
     final settings = configurableTypes.map((type) {
-      final existing = offsets.where((item) => item.type == type).firstOrNull;
-      return existing!;
-    }).toList();
+          final existing = offsets.where((item) => item.type == type).firstOrNull;
+          return existing!;
+        }).toList();
 
     return NotificationSettingsState(settings: settings);
   }
@@ -83,10 +85,10 @@ class NotificationSettingsNotifier extends AsyncNotifier<NotificationSettingsSta
       final latest = state.valueOrNull;
       if (latest != null) {
         final updatedSettings = success
-            ? latest.settings
+                ? latest.settings
                 .map((s) => s.type == type ? s.copyWith(offset: offset, isActive: true) : s)
-                .toList()
-            : latest.settings;
+                    .toList()
+                : latest.settings;
         state = AsyncData(
           latest.copyWith(
             settings: updatedSettings,
@@ -116,10 +118,10 @@ class NotificationSettingsNotifier extends AsyncNotifier<NotificationSettingsSta
       final latest = state.valueOrNull;
       if (latest != null) {
         final updatedSettings = success
-            ? latest.settings
+                ? latest.settings
                 .map((s) => s.type == type ? s.copyWith(isActive: isActive) : s)
-                .toList()
-            : latest.settings;
+                    .toList()
+                : latest.settings;
         state = AsyncData(
           latest.copyWith(
             settings: updatedSettings,
