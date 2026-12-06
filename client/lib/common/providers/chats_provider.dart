@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qfqq/common/models/chat.dart';
+import 'package:qfqq/common/providers/router_provider.dart';
 import 'package:qfqq/common/services/auth_service.dart';
 import 'package:qfqq/common/services/chat_messages_service.dart';
 import 'package:qfqq/common/services/chat_service.dart';
@@ -55,7 +56,10 @@ final initializeChatWebsocketHandlerProvider = Provider((ref) {
       final chatMsgsService = ref.read(chatMessagesProvider(chatId).notifier);
       chatMsgsService.onMessageReceived();
 
-      final isOutdated = ref.read(chatUiProvider.select((s) => s.chatId)) != chatId;
+      final currentPath = ref.read(routerProvider).routeInformationProvider.value.uri.path;
+      final isOnChatPage = (currentPath == '/chat' || currentPath == '/chat/view');
+      final isOutdated = ref.read(chatUiProvider.select((s) => s.chatId)) != chatId || !isOnChatPage;
+
       ref.read(chatsProvider.notifier).onMessageReceived(chatId, isOutdated);
     } else if (event["type"] == "chatCreated") {
       ref.read(chatsProvider.notifier).loadChats();

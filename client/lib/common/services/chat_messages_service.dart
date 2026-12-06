@@ -68,16 +68,14 @@ class ChatMessagesService extends StateNotifier<ChatMessagesState> {
               .toList();
       state = state.copyWith(
         messages: [
-          ...updatedMessages.where((message) => isIdValid(message.id)),
           ...updatedMessages.where((message) => !isIdValid(message.id)),
+          ...updatedMessages.where((message) => isIdValid(message.id)),
         ],
         lastSeen: LastMessageSeen(messageId: createdMsg.id, sentAt: createdMsg.sentAt)
       );
     } else {
       // TODO: add an error message or something
-      final cleanedMessages = state.messages.where(
-        (m) => m.id != IdSelection.unset.value || m.content != content,
-      );
+      final cleanedMessages = state.messages.where((m) => !identical(m, newMsg));
       state = state.copyWith(messages: cleanedMessages.toList());
     }
     return response.statusCode;

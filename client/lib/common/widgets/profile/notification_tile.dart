@@ -38,6 +38,8 @@ class NotificationTile extends StatelessWidget {
       NotificationType.decisionDue => loc.profilePageNotificationDecisionDue,
       NotificationType.meetingStarted =>
         loc.profilePageNotificationMeetingStarted,
+      NotificationType.chatMessageSent =>
+        loc.profilePageNotificationChatMessageSent,
     };
   }
 
@@ -49,6 +51,8 @@ class NotificationTile extends StatelessWidget {
         loc.profilePageNotificationDecisionDueSubtitle,
       NotificationType.meetingStarted =>
         loc.profilePageNotificationMeetingStartedSubtitle,
+      NotificationType.chatMessageSent =>
+        loc.profilePageNotificationChatMessageSentSubtitle,
     };
   }
 
