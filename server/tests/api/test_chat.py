@@ -29,7 +29,9 @@ def test_create_chat_adds_creator_and_participants(client):
     ) == [(1,), (2,), (3,)]
     assert read_query("SELECT chatName FROM chats WHERE id = %s;", (chat_id,)) == [("Test chat",)]
     response = client.get("/chats", headers=get_auth_headers(client))
-    assert response.json == [{"id": chat_id, "chatName": "Test chat", "userIds": [1, 2, 3]}]
+    assert response.json == [
+        {"id": chat_id, "chatName": "Test chat", "userIds": [1, 2, 3], "isUpToDate": True}
+    ]
 
 
 def test_direct_chat_reuses_existing_chat_for_both_users(client):
@@ -60,7 +62,9 @@ def test_direct_chat_list_contains_participants_for_both_users(client):
     assert set(response.json["userIds"]) == {1, 2}
     for user_id in (1, 2):
         response = client.get("/chats", headers=get_auth_headers(client, user_id=user_id))
-        assert response.json == [{"id": chat_id, "chatName": "direct-chat", "userIds": [1, 2]}]
+        assert response.json == [
+            {"id": chat_id, "chatName": "direct-chat", "userIds": [1, 2], "isUpToDate": True}
+        ]
 
 
 def test_three_person_chat_remains_a_group_if_someone_left(client):
@@ -73,8 +77,8 @@ def test_three_person_chat_remains_a_group_if_someone_left(client):
     assert response.status_code == 201
     assert response.json["id"] != group_id
     assert client.get("/chats", headers=get_auth_headers(client)).json == [
-        {"id": group_id, "chatName": "Group name", "userIds": [1, 2, 3]},
-        {"id": response.json["id"], "chatName": "direct-chat", "userIds": [1, 2]},
+        {"id": group_id, "chatName": "Group name", "userIds": [1, 2, 3], "isUpToDate": True},
+        {"id": response.json["id"], "chatName": "direct-chat", "userIds": [1, 2], "isUpToDate": True},
     ]
 
 
@@ -108,7 +112,9 @@ def test_get_chats_returns_only_active_chats_for_user(client):
     response = client.get("/chats", headers=get_auth_headers(client, user_id=1))
 
     assert response.status_code == 200
-    assert response.json == [{"id": active_chat_id, "chatName": "Active chat", "userIds": [1, 2, 4]}]
+    assert response.json == [
+        {"id": active_chat_id, "chatName": "Active chat", "userIds": [1, 2, 4], "isUpToDate": True}
+    ]
 
 
 def test_get_chats_requires_authentication(client):
@@ -264,6 +270,119 @@ def test_get_messages_excludes_other_chats(client, chat_id):
 
 def test_get_messages_requires_authentication(client, chat_id):
     assert client.get(f"/chats/{chat_id}/messages").status_code == 401
+
+
+def test_unseen_messages_and_last_seen_are_per_user(client, chat_id, chat_messages):
+    first, second = chat_messages
+    user_one = get_auth_headers(client, user_id=1)
+    user_two = get_auth_headers(client, user_id=2)
+    unseen_url = f"/chats/{chat_id}/messages/unseen"
+    marker_url = f"/chats/{chat_id}/participants/me/last-seen"
+
+    response = client.get(unseen_url + "?limit=1", headers=user_one)
+    assert response.status_code == 200
+    assert [message["id"] for message in response.json['messages']] == [second.id]
+    assert response.json["lastSeen"] is None
+
+    response = client.put(
+        marker_url, json={"messageId": first.id, "userId": 2}, headers=user_one
+    )
+    assert response.status_code == 204
+    response = client.get(unseen_url, headers=user_one)
+    assert [message["id"] for message in response.json['messages']] == [second.id]
+    assert response.json["lastSeen"] == {
+        "messageId": first.id,
+        "sentAt": first.sentAt.isoformat(),
+    }
+
+    response = client.get(unseen_url, headers=user_two)
+    assert [message["id"] for message in response.json['messages']] == [second.id, first.id]
+    assert response.json["lastSeen"] is None
+
+    assert client.put(marker_url, json={"messageId": second.id}, headers=user_one).status_code == 204
+    assert client.get(unseen_url, headers=user_one).json['messages'] == []
+    response = client.get(marker_url, headers=user_one)
+    assert response.status_code == 200
+    assert response.json == {
+        "messageId": second.id,
+        "sentAt": second.sentAt.isoformat(),
+    }
+    assert client.get(unseen_url + "?limit=0", headers=user_two).json['messages'] == []
+
+
+def test_get_last_seen_message_returns_marker_for_authenticated_user(client, chat_id, chat_messages):
+    first, _ = chat_messages
+    headers = get_auth_headers(client, user_id=1)
+    marker_url = f"/chats/{chat_id}/participants/me/last-seen"
+
+    assert client.put(marker_url, json={"messageId": first.id}, headers=headers).status_code == 204
+
+    response = client.get(marker_url, headers=headers)
+    assert response.status_code == 200
+    assert response.json == {"messageId": first.id, "sentAt": first.sentAt.isoformat()}
+
+
+def test_get_last_seen_message_returns_null_when_unset(client, chat_id):
+    response = client.get(
+        f"/chats/{chat_id}/participants/me/last-seen",
+        headers=get_auth_headers(client),
+    )
+    assert response.status_code == 200
+    assert response.json is None
+
+
+@pytest.mark.parametrize("query", ["limit=-1", "limit=nope", "limit=1.5", "limit=9223372036854775808"])
+def test_unseen_messages_rejects_invalid_limit(client, chat_id, query):
+    response = client.get(
+        f"/chats/{chat_id}/messages/unseen?{query}", headers=get_auth_headers(client)
+    )
+    assert response.status_code == 400
+
+
+@pytest.mark.parametrize("payload", [{}, {"messageId": None}, {"messageId": True},
+                                      {"messageId": "1"}, {"messageId": 0},
+                                      {"messageId": 2147483648}])
+def test_last_seen_rejects_invalid_message_id(client, chat_id, payload):
+    response = client.put(
+        f"/chats/{chat_id}/participants/me/last-seen",
+        json=payload, headers=get_auth_headers(client),
+    )
+    assert response.status_code == 400
+    assert "messageId" in response.json
+
+
+def test_last_seen_rejects_missing_or_other_chat_message(client, chat_id, chat_messages):
+    other_chat_id = ChatDataHandler.create_chat("Other", [1])
+    other_message = ChatDataHandler.send_message(other_chat_id, 1, "Other")
+    url = f"/chats/{chat_id}/participants/me/last-seen"
+    headers = get_auth_headers(client)
+
+    for message_id in (other_message.id, 999999):
+        response = client.put(url, json={"messageId": message_id}, headers=headers)
+        assert response.status_code == 400
+
+    assert [message["id"] for message in client.get(
+        f"/chats/{chat_id}/messages/unseen", headers=headers
+    ).json['messages']] == [chat_messages[1].id, chat_messages[0].id]
+
+
+@pytest.mark.parametrize("user_id", [1, 3])
+def test_unseen_and_last_seen_forbid_inactive_participants(client, chat_id, chat_messages, user_id):
+    ChatDataHandler.leave_chat(chat_id, 1)
+    headers = get_auth_headers(client, user_id=user_id)
+    assert client.get(f"/chats/{chat_id}/messages/unseen", headers=headers).status_code == 403
+    assert client.put(
+        f"/chats/{chat_id}/participants/me/last-seen",
+        json={"messageId": chat_messages[0].id}, headers=headers,
+    ).status_code == 403
+
+
+def test_unseen_and_last_seen_require_authentication(client, chat_id, chat_messages):
+    assert client.get(f"/chats/{chat_id}/messages/unseen").status_code == 401
+    assert client.put(
+        f"/chats/{chat_id}/participants/me/last-seen",
+        json={"messageId": chat_messages[0].id},
+    ).status_code == 401
 
 
 @pytest.mark.parametrize("methodCode", [("post", 403), ("delete", 204)])

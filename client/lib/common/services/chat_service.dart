@@ -2,22 +2,14 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qfqq/common/models/chat.dart';
-import 'package:qfqq/common/models/chat_message.dart';
 import 'package:qfqq/common/services/auth_service.dart';
 import 'package:qfqq/common/services/qfqq_http_client.dart';
 import 'package:qfqq/common/services/web_socket_service.dart';
 
 class ChatService extends StateNotifier<List<Chat>> {
   final QfqqHttpClient _http;
-  final void Function(int chatId) _invalidateChatMessages;
 
-  ChatService(
-    this._http,
-    AuthService auth, {
-    required void Function(int chatId) invalidateChatMessages,
-  }) : _invalidateChatMessages = invalidateChatMessages,
-       super([]) {
-    WebSocketService.registerHandler('chat', chatEventHandler);
+  ChatService(this._http, AuthService auth) : super([]) {
     auth.connectionNotifier.subscribe((_) => loadChats());
     auth.disconnectionNotifier.subscribe((_) => _clearChats());
 
@@ -57,30 +49,6 @@ class ChatService extends StateNotifier<List<Chat>> {
     return (statusCode: response.statusCode, chatId: null);
   }
 
-  Future<int> sendMessage(int chatId, String content) async {
-    final response = await _http.post(
-      _http.getUri('chats/$chatId/messages'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'content': content}),
-    );
-    if (response.statusCode == 201) {
-      WebSocketService.send('chat', 'sendMessage', {'chatId': chatId});
-    }
-    return response.statusCode;
-  }
-
-  Future<List<ChatMessage>> getMessages(int chatId, {int limit = 50}) async {
-    final uri = _http
-        .getUri('chats/$chatId/messages')
-        .replace(queryParameters: {'limit': '$limit'});
-
-    final response = await _http.get(uri);
-    if (response.statusCode != 200) return [];
-
-    final data = jsonDecode(response.body) as List<dynamic>;
-    return data.map((item) => ChatMessage.fromJson(item)).toList();
-  }
-
   Future<void> loadChats() async {
     final response = await _http.get(
       _http.getUri('chats'),
@@ -98,11 +66,8 @@ class ChatService extends StateNotifier<List<Chat>> {
             .toList();
   }
 
-  void chatEventHandler(dynamic event) {
-    if (event["type"] == "receiveMessage") {
-      final chatId = event["chatId"] as int;
-      _invalidateChatMessages(chatId);
-    }
+  void updateIsUpToDate(int chatId, bool value) {
+    state = state.map((c) => c.id == chatId ? c.setUpToDate(value) : c).toList();
   }
 }
 

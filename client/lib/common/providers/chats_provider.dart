@@ -1,17 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qfqq/common/models/chat.dart';
-import 'package:qfqq/common/models/chat_message.dart';
 import 'package:qfqq/common/services/auth_service.dart';
+import 'package:qfqq/common/services/chat_messages_service.dart';
 import 'package:qfqq/common/services/chat_service.dart';
 import 'package:qfqq/common/services/qfqq_http_client.dart';
+import 'package:qfqq/common/services/web_socket_service.dart';
 
 final StateNotifierProvider<ChatService, List<Chat>> chatsProvider =
     StateNotifierProvider<ChatService, List<Chat>>(
   (ref) => ChatService(
     ref.read(qfqqHttpClientProvider),
     ref.read(authStateProvider.notifier),
-    invalidateChatMessages: (chatId) =>
-        ref.invalidate(chatMessagesProvider(chatId)),
   ),
 );
 
@@ -21,10 +20,14 @@ final chatMessagesLimitProvider = StateProvider.autoDispose.family<int, int>(
   (ref, chatId) => chatMessagesPageSize,
 );
 
-final chatMessagesProvider =
-    FutureProvider.autoDispose.family<List<ChatMessage>, int>((ref, chatId) {
-      final limit = ref.watch(chatMessagesLimitProvider(chatId));
-      return ref.read(chatsProvider.notifier).getMessages(chatId, limit: limit);
+final chatMessagesProvider = StateNotifierProvider
+    .family<ChatMessagesService, ChatMessagesState, int>((ref, chatId) {
+      final userId = ref.watch(authStateProvider.select((s) => s.user?.id)) ?? 0;
+      return ChatMessagesService(
+        ref.read(qfqqHttpClientProvider),
+        userId: userId,
+        chatId: chatId,
+      );
     });
 
 final chatUiProvider = StateNotifierProvider<ChatUiService, ChatUiState>((ref) => ChatUiService());
@@ -41,5 +44,24 @@ final selectedChatProvider = Provider<Chat?>((ref) {
     if (chat.id == uiState.chatId) return chat;
   }
 
+  return null;
+});
+
+
+final initializeChatWebsocketHandlerProvider = Provider((ref) {
+  void handler(event) {
+    if (event["type"] == "receiveMessage") {
+      final chatId = event["chatId"] as int;
+      final chatMsgsService = ref.read(chatMessagesProvider(chatId).notifier);
+      chatMsgsService.onMessageReceived();
+
+      final selectedChatId = ref.read(chatUiProvider.select((s) => s.chatId));
+      if (selectedChatId != chatId) {
+        ref.read(chatsProvider.notifier).updateIsUpToDate(chatId, false);
+      }
+    }
+  }
+
+  WebSocketService.registerHandler('chat', handler);
   return null;
 });

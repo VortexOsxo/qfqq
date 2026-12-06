@@ -24,14 +24,12 @@ class ChatHandler:
         self._leave()
 
     async def _onMessage(self, chatId):
-        print("Chatid: ", chatId)
         if self.userId is None:
             return
         orgId = OrganizationDataHandler.get_user_org_id(self.userId)
         userIds = ChatDataHandler.get_active_participants(chatId=chatId, orgId=orgId)
 
         payload = json.dumps({"handler": "chat", "type": "receiveMessage", "chatId": chatId})
-        print(payload)
 
         sends = []
         for userId in userIds:
