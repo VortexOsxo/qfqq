@@ -22,6 +22,7 @@ CREATE TABLE IF NOT EXISTS
     userId INTEGER NOT NULL REFERENCES public.users (id) ON DELETE CASCADE,
     joinedAt TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     leftAt TIMESTAMPTZ,
+    lastReadMessageId INTEGER,
     PRIMARY KEY (chatId, userId)
   );
 
@@ -34,3 +35,7 @@ CREATE TABLE IF NOT EXISTS
     senderId INTEGER NOT NULL,
     FOREIGN KEY (chatId, senderId) REFERENCES chatsUsers (chatId, userId) ON DELETE CASCADE
   );
+
+ALTER TABLE chatsUsers
+  ADD CONSTRAINT chatsusers_lastreadmessageid_fkey
+  FOREIGN KEY (lastReadMessageId) REFERENCES messages (id) ON DELETE SET NULL;

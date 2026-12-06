@@ -1,6 +1,7 @@
 enum IdSelection {
   noId(-1),
-  anyId(-2);
+  anyId(-2),
+  unset(-3);
 
   final int value;
 

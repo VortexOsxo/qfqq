@@ -1,4 +1,4 @@
-from flaskr.models import Message
+from flaskr.models import Message, ChatWithUpToDate, LastSeen
 from ..postgres import get_db_access, read_query
 from psycopg import sql
 
@@ -47,16 +47,20 @@ class ChatDataHandler:
         return chatId
 
     @classmethod
-    def get_chats(cls, userId: int) -> list[tuple[int, str, list[int]]]:
+    def get_user_chats(cls, userId: int) -> list[ChatWithUpToDate]:
         rows = read_query(
             "SELECT c.id, c.chatName, "
-            "ARRAY(SELECT p.userId FROM chatsUsers p WHERE p.chatId = c.id ORDER BY p.userId) "
+            "ARRAY(SELECT p.userId FROM chatsUsers p "
+            "      WHERE p.chatId = c.id ORDER BY p.userId), "
+            "cu.lastReadMessageId IS NOT DISTINCT FROM "
+            "  (SELECT m.id FROM messages m WHERE m.chatId = c.id "
+            "   ORDER BY m.sentAt DESC, m.id DESC LIMIT 1) "
             "FROM chats c "
             "JOIN chatsUsers cu ON cu.chatId = c.id "
-            "WHERE cu.userId = %s AND cu.leftAt IS NULL ORDER BY c.id;",
+            "WHERE cu.userId = %s AND cu.leftAt IS NULL;",
             (userId,),
         )
-        return rows
+        return [ChatWithUpToDate(*row) for row in rows]
 
     @classmethod
     def leave_chat(cls, chatId: int, userId: int) -> bool:
@@ -121,3 +125,48 @@ class ChatDataHandler:
             (chatId, limit, offset),
         )
         return [Message(*row) for row in rows]
+
+    @classmethod
+    def get_user_last_seen_message(cls, userId, chatId):
+        query = "SELECT m.id, m.sentAt FROM messages m "\
+                "JOIN chatsUsers cu "\
+                "ON cu.lastReadMessageId = m.id AND cu.chatId = m.chatId "\
+                "WHERE cu.userId = %s AND cu.chatId = %s;"
+        params = (userId, chatId)
+        result = read_query(query, params)
+        return LastSeen(*result[0]) if result else None
+
+    @classmethod
+    def update_last_seen_message(cls, chatId: int, userId: int, messageId: int) -> None:
+        with get_db_access() as conn:
+            result = conn.execute(
+                "UPDATE chatsUsers cu SET lastReadMessageId = m.id FROM messages m "
+                "WHERE cu.chatId = %s AND cu.userId = %s AND cu.leftAt IS NULL "
+                "AND m.id = %s AND m.chatId = cu.chatId;",
+                (chatId, userId, messageId),
+            )
+            if not result.rowcount:
+                raise ValueError("Inactive participant or message not found in this chat")
+
+    @classmethod
+    def get_unseen_messages(cls, chatId: int, userId: int, limit: int):
+        if limit < 0:
+            raise ValueError("Limit must be non-negative")
+
+        if not cls.is_active_participant(chatId, userId):
+            return [], None
+
+        lastSeen = cls.get_user_last_seen_message(chatId=chatId, userId=userId)
+        
+        if lastSeen is not None:
+            params = (chatId, lastSeen.sentAt, lastSeen.messageId, limit)
+        else: params = (chatId, limit)
+
+        query = (
+            "SELECT m.id, m.chatId, m.senderId, m.content, m.sentAt "
+            "FROM messages m WHERE m.chatId = %s "
+            + ("AND (m.sentAt, m.id) > (%s, %s) " if lastSeen is not None else "")
+            + "ORDER BY m.sentAt DESC, m.id DESC LIMIT %s;"
+        )
+        rows = read_query(query, params)
+        return [Message(*row) for row in rows], lastSeen

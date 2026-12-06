@@ -24,5 +24,7 @@ final initializationProvider = Provider<int>((ref) {
     ref.read(pushNotificationServiceProvider);
   }
 
+  ref.read(initializeChatWebsocketHandlerProvider);
+
   return 0;
 });

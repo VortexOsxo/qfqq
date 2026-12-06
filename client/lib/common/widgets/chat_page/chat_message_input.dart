@@ -12,7 +12,6 @@ class ChatMessageInput extends ConsumerStatefulWidget {
 
 class _ChatMessageInputState extends ConsumerState<ChatMessageInput> {
   final _controller = TextEditingController();
-  bool _sending = false;
 
   @override
   void dispose() {
@@ -23,32 +22,18 @@ class _ChatMessageInputState extends ConsumerState<ChatMessageInput> {
   Future<void> _send() async {
     final chatId = ref.read(chatUiProvider).chatId;
     final content = _controller.text.trim();
-    if (chatId == null || content.isEmpty || _sending) return;
+    if (chatId == null || content.isEmpty) return;
 
-    setState(() => _sending = true);
     try {
-      final statusCode = await ref
-          .read(chatsProvider.notifier)
-          .sendMessage(chatId, content);
-      if (!mounted) return;
-
-      if (statusCode == 201) {
-        _controller.clear();
-        ref.invalidate(chatMessagesProvider(chatId));
-      } else if (statusCode != 403) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(S.of(context).chatMessageSendFailure)),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _sending = false);
-    }
+      ref.read(chatMessagesProvider(chatId).notifier).sendMessage(chatId, content);
+      _controller.clear();
+    } finally { }
   }
 
   @override
   Widget build(BuildContext context) {
     final loc = S.of(context);
-    final canSend = !_sending && _controller.text.trim().isNotEmpty;
+    final canSend = _controller.text.trim().isNotEmpty;
 
     return Padding(
       padding: const EdgeInsets.all(12),
@@ -57,7 +42,6 @@ class _ChatMessageInputState extends ConsumerState<ChatMessageInput> {
           Expanded(
             child: TextField(
               controller: _controller,
-              readOnly: _sending,
               onChanged: (_) => setState(() {}),
               onEditingComplete: () {},
               onSubmitted: (_) => _send(),
