@@ -23,6 +23,9 @@ def test_create_chat_adds_creator_and_participants(client):
     )
     assert response.status_code == 201
     chat_id = response.json["id"]
+    assert response.json == {
+        "id": chat_id, "chatName": "Test chat", "userIds": [1, 2, 3], "isUpToDate": True
+    }
     assert read_query(
         "SELECT userId FROM chatsUsers WHERE chatId = %s ORDER BY userId;",
         (chat_id,),
@@ -36,6 +39,8 @@ def test_create_chat_adds_creator_and_participants(client):
 
 def test_direct_chat_reuses_existing_chat_for_both_users(client):
     legacy_id = ChatDataHandler.create_chat("Named chat", [1, 2])
+    message = ChatDataHandler.send_message(legacy_id, 1, "Hello")
+    ChatDataHandler.update_last_seen_message(legacy_id, 2, message.id)
     first = client.post(
         "/chats", json={"chatName": "Bob", "userIds": [2]},
         headers=get_auth_headers(client, user_id=1),
@@ -49,6 +54,9 @@ def test_direct_chat_reuses_existing_chat_for_both_users(client):
     assert first.json["id"] == second.json["id"] == legacy_id
     assert set(first.json["userIds"]) == {1, 2}
     assert set(second.json["userIds"]) == {1, 2}
+    assert first.json["isUpToDate"] is False
+    assert second.json["isUpToDate"] is True
+    assert first.json["chatName"] == second.json["chatName"] == "Named chat"
     assert read_query("SELECT COUNT(*) FROM chats;") == [(1,)]
 
 

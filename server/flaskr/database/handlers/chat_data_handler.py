@@ -50,14 +50,19 @@ class ChatDataHandler:
     def get_user_chats(cls, userId: int) -> list[ChatWithUpToDate]:
         rows = read_query(
             "SELECT c.id, c.chatName, "
-            "ARRAY(SELECT p.userId FROM chatsUsers p "
-            "      WHERE p.chatId = c.id ORDER BY p.userId), "
-            "cu.lastReadMessageId IS NOT DISTINCT FROM "
-            "  (SELECT m.id FROM messages m WHERE m.chatId = c.id "
-            "   ORDER BY m.sentAt DESC, m.id DESC LIMIT 1) "
+            "ARRAY(SELECT p.userId FROM chatsUsers p WHERE p.chatId = c.id ORDER BY p.userId), "
+            "cu.lastReadMessageId IS NOT DISTINCT FROM latest.id "
             "FROM chats c "
             "JOIN chatsUsers cu ON cu.chatId = c.id "
-            "WHERE cu.userId = %s AND cu.leftAt IS NULL;",
+            "LEFT JOIN LATERAL ("
+            "  SELECT m.id, m.sentAt FROM messages m "
+            "  WHERE m.chatId = c.id "
+            "  ORDER BY m.sentAt DESC, m.id DESC "
+            "  LIMIT 1"
+            ") latest ON TRUE "
+            "WHERE cu.userId = %s AND cu.leftAt IS NULL "
+            "ORDER BY latest.sentAt DESC NULLS LAST, "
+            "latest.id DESC NULLS LAST, c.id;",
             (userId,),
         )
         return [ChatWithUpToDate(*row) for row in rows]
