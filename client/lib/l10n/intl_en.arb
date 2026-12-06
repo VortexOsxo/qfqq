@@ -450,6 +450,8 @@
   "profilePageNotificationMeetingStartedSubtitle": "Receive an alert when the meeting starts",
   "profilePageNotificationDecisionDue": "Decision due",
   "profilePageNotificationDecisionDueSubtitle": "Receive a reminder before a decision deadline",
+  "profilePageNotificationChatMessageSent": "New chat message received",
+  "profilePageNotificationChatMessageSentSubtitle": "Receive an alert when a new chat message is received",
   "profilePageNotificationSilenceTooltip": "Turn off to silence notifications of this type",
   "profilePageNotificationEnableTooltip": "Turn on to receive notifications of this type",
   "profilePageNotificationSettingsLoadFailed": "Could not load notification settings.",

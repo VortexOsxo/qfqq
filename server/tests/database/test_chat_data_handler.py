@@ -192,6 +192,38 @@ def test_update_last_seen_message_updates_only_the_participant(unseen_chat):
     assert [m.id for m in messages] == [third.id, second.id, first.id]
 
 
+def test_update_last_seen_message_does_not_move_marker_backwards(unseen_chat):
+    chat_id, first, second, third = unseen_chat
+
+    ChatDataHandler.update_last_seen_message(chat_id, 1, third.id)
+    ChatDataHandler.update_last_seen_message(chat_id, 1, second.id)
+    ChatDataHandler.update_last_seen_message(chat_id, 1, first.id)
+
+    assert ChatDataHandler.get_user_last_seen_message(1, chat_id) == LastSeen(
+        third.id, first.sentAt
+    )
+
+
+def test_update_last_seen_message_orders_by_sent_at_before_id(unseen_chat):
+    chat_id, first, _, third = unseen_chat
+    write_query(
+        "UPDATE messages SET sentAt = sentAt - INTERVAL '1 second' WHERE id = %s;",
+        (third.id,),
+    )
+    write_query(
+        "UPDATE chatsUsers SET lastReadMessageId = NULL WHERE chatId = %s AND userId = %s;",
+        (chat_id, 1),
+    )
+
+    ChatDataHandler.update_last_seen_message(chat_id, 1, third.id)
+    ChatDataHandler.update_last_seen_message(chat_id, 1, first.id)
+    ChatDataHandler.update_last_seen_message(chat_id, 1, third.id)
+
+    assert ChatDataHandler.get_user_last_seen_message(1, chat_id) == LastSeen(
+        first.id, first.sentAt
+    )
+
+
 def test_update_last_seen_message_rejects_invalid_participant_or_message(unseen_chat):
     chat_id, _, second, third = unseen_chat
     other_chat_id = ChatDataHandler.create_chat("Other", [1])

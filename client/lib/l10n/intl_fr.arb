@@ -451,6 +451,8 @@
   "profilePageNotificationMeetingStartedSubtitle": "Recevoir une alerte au lancement de la réunion",
   "profilePageNotificationDecisionDue": "Échéance de décision",
   "profilePageNotificationDecisionDueSubtitle": "Recevoir un rappel avant l'échéance d'une décision",
+  "profilePageNotificationChatMessageSent": "Nouveau message reçu",
+  "profilePageNotificationChatMessageSentSubtitle": "Recevoir une alerte lorsqu'un nouveau message est reçu",
   "profilePageNotificationSilenceTooltip": "Désactivez pour couper les notifications de ce type",
   "profilePageNotificationEnableTooltip": "Activez pour recevoir les notifications de ce type",
   "profilePageNotificationSettingsLoadFailed": "Impossible de charger les paramètres de notification.",

@@ -11,7 +11,8 @@ final notificationSettingsServiceProvider =
 enum NotificationType {
   meetingStart('MeetingStart'),
   meetingStarted('MeetingStarted'),
-  decisionDue('DecisionDue');
+  decisionDue('DecisionDue'),
+  chatMessageSent('ChatMessageSent');
 
   const NotificationType(this.value);
 
