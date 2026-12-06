@@ -10,16 +10,27 @@ import 'package:qfqq/common/utils/is_id_valid.dart';
 class ChatMessagesState {
   final List<ChatMessage> messages;
   final LastMessageSeen? lastSeen;
+  final bool hasMore;
+  final bool isLoadingMore;
 
-  const ChatMessagesState({required this.messages, this.lastSeen});
+  const ChatMessagesState({
+    required this.messages,
+    this.lastSeen,
+    this.hasMore = false,
+    this.isLoadingMore = false,
+  });
 
   ChatMessagesState copyWith({
     List<ChatMessage>? messages,
     LastMessageSeen? lastSeen,
+    bool? hasMore,
+    bool? isLoadingMore,
   }) {
     return ChatMessagesState(
       messages: messages ?? this.messages,
       lastSeen: lastSeen ?? this.lastSeen,
+      hasMore: hasMore ?? this.hasMore,
+      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
     );
   }
 
@@ -27,19 +38,26 @@ class ChatMessagesState {
     return ChatMessagesState(
       messages: [message, ...messages],
       lastSeen: LastMessageSeen(messageId: message.id, sentAt: DateTime.now()),
+      hasMore: hasMore,
+      isLoadingMore: isLoadingMore,
     );
   }
 }
 
-const limit = 50;
+const _unseenMessagesLimit = 50;
 
 class ChatMessagesService extends StateNotifier<ChatMessagesState> {
   final QfqqHttpClient _http;
   final int chatId;
   final int userId;
+  final int pageSize;
 
-  ChatMessagesService(this._http, {required this.chatId, required this.userId})
-    : super(ChatMessagesState(messages: [])) {
+  ChatMessagesService(
+    this._http, {
+    required this.chatId,
+    required this.userId,
+    required this.pageSize,
+  }) : super(ChatMessagesState(messages: [])) {
     _load();
   }
 
@@ -84,7 +102,7 @@ class ChatMessagesService extends StateNotifier<ChatMessagesState> {
   void onMessageReceived() async {
     final uri = _http
         .getUri('chats/$chatId/messages/unseen')
-        .replace(queryParameters: {'limit': '$limit'});
+        .replace(queryParameters: {'limit': '$_unseenMessagesLimit'});
 
     final response = await _http.get(uri);
     if (response.statusCode != 200) return;
@@ -95,7 +113,7 @@ class ChatMessagesService extends StateNotifier<ChatMessagesState> {
     final newMessages = messages.map((item) => ChatMessage.fromJson(item)).toList();
     final newLastSeen = body['lastSeen'] != null ? LastMessageSeen.fromJson(body['lastSeen']) : null;
 
-    if (newMessages.length == limit) {
+    if (newMessages.length == _unseenMessagesLimit) {
       state = state.copyWith(messages: newMessages, lastSeen: newLastSeen);
       return;
     }
@@ -125,6 +143,44 @@ class ChatMessagesService extends StateNotifier<ChatMessagesState> {
     );
   }
 
+  Future<void> loadMore() async {
+    if (!state.hasMore || state.isLoadingMore) return;
+
+    state = state.copyWith(isLoadingMore: true);
+    try {
+      final uri = _http
+          .getUri('chats/$chatId/messages')
+          .replace(
+            queryParameters: {
+              'offset': '${state.messages.length}',
+              'limit': '${pageSize + 1}',
+            },
+          );
+      final response = await _http.get(uri);
+      if (!mounted || response.statusCode != 200) return;
+
+      final data = jsonDecode(response.body) as List<dynamic>;
+      final page =
+          data
+              .map((item) => ChatMessage.fromJson(item))
+              .take(pageSize)
+              .toList();
+      final existingIds = state.messages.map((message) => message.id).toSet();
+
+      state = state.copyWith(
+        messages: [
+          ...state.messages,
+          ...page.where((message) => !existingIds.contains(message.id)),
+        ],
+        hasMore: data.length > pageSize,
+      );
+    } finally {
+      if (mounted) {
+        state = state.copyWith(isLoadingMore: false);
+      }
+    }
+  }
+
   Future<void> updateLastSeen(int messageId) async {
     await _http.put(
       _http.getUri('chats/$chatId/participants/me/last-seen'),
@@ -138,13 +194,13 @@ class ChatMessagesService extends StateNotifier<ChatMessagesState> {
   void _load() async {
     final messagesUri = _http
         .getUri('chats/$chatId/messages')
-        .replace(queryParameters: {'limit': '$limit'});
+        .replace(queryParameters: {'limit': '${pageSize + 1}'});
 
     final messagesResponse = await _http.get(messagesUri);
     if (messagesResponse.statusCode != 200) return;
 
     final data = jsonDecode(messagesResponse.body) as List<dynamic>;
-    final messages = data.map((item) => ChatMessage.fromJson(item)).toList();
+    final messages = data.map((item) => ChatMessage.fromJson(item)).take(pageSize).toList();
 
     final lastUri = _http.getUri('chats/$chatId/participants/me/last-seen');
     final lastResponse = await _http.get(lastUri);
@@ -157,6 +213,10 @@ class ChatMessagesService extends StateNotifier<ChatMessagesState> {
       }
     }
 
-    state = ChatMessagesState(messages: messages, lastSeen: last);
+    state = ChatMessagesState(
+      messages: messages,
+      lastSeen: last,
+      hasMore: data.length > pageSize,
+    );
   }
 }

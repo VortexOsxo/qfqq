@@ -197,6 +197,7 @@
   "chatMessageSend": "Envoyer le message",
   "chatMessageSendFailure": "Impossible d'envoyer le message. Veuillez réessayer.",
   "chatMessagesEmpty": "Aucun message pour le moment.",
+  "chatMessagesUnseen": "Messages non vus",
   "chatMessagesLoadOlder": "Charger les messages précédents",
   "chatMessagesRefresh": "Actualiser les messages",
   "chatMessageUser": "Utilisateur nº {id}",
