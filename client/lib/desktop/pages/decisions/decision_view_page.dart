@@ -4,14 +4,12 @@ import 'package:qfqq/common/models/decision.dart';
 import 'package:qfqq/common/models/permissions.dart';
 import 'package:qfqq/common/theme/styles.dart';
 import 'package:qfqq/common/utils/fromatting.dart';
-import 'package:qfqq/common/utils/get_status_ui.dart';
 import 'package:qfqq/common/view_models/decision_view_page_view_model.dart';
 import 'package:qfqq/common/widgets/decisions/decision_description_widget.dart';
 import 'package:qfqq/common/widgets/decisions/decision_history_widget.dart';
 import 'package:qfqq/common/widgets/decisions/decision_status_control_widget.dart';
 import 'package:qfqq/common/widgets/navigation/navigation_text_button.dart';
 import 'package:qfqq/common/widgets/permission_required.dart';
-import 'package:qfqq/common/widgets/status_chip.dart';
 import 'package:qfqq/generated/l10n.dart';
 
 class DecisionViewPage extends ConsumerWidget {
@@ -64,7 +62,7 @@ class _DecisionViewPageContent extends StatelessWidget {
               children: [
                 SizedBox(
                   width: 180,
-                  child: _buildDecisionInfo(context, decision),
+                  child: _buildDecisionInfo(context),
                 ),
                 const SizedBox(width: 16),
                 Expanded(
@@ -74,8 +72,6 @@ class _DecisionViewPageContent extends StatelessWidget {
                       Expanded(
                         child: _internalContent(context, loc, theme, decision),
                       ),
-                      const SizedBox(height: 8),
-                      DecisionsStatusControlWidget(vm: vm),
                     ],
                   ),
                 ),
@@ -143,15 +139,13 @@ class _DecisionViewPageContent extends StatelessWidget {
     );
   }
 
-  Widget _buildDecisionInfo(BuildContext context, Decision decision) {
+  Widget _buildDecisionInfo(BuildContext context) {
     final loc = S.of(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        StatusChip(
-          statusUIData: getDecisionStatusUI(S.of(context), decision.status),
-        ),
+        DecisionsStatusControlWidget(vm: vm),
         const SizedBox(height: 12),
         DecisionDescriptionWidget(vm: vm),
         Spacer(),
