@@ -4,7 +4,6 @@ import 'package:qfqq/common/models/decision.dart';
 import 'package:qfqq/common/models/permissions.dart';
 import 'package:qfqq/common/theme/styles.dart';
 import 'package:qfqq/common/utils/fromatting.dart';
-import 'package:qfqq/common/utils/get_status_ui.dart';
 import 'package:qfqq/common/view_models/decision_view_page_view_model.dart';
 import 'package:qfqq/common/widgets/decisions/decision_history_widget.dart';
 import 'package:qfqq/common/widgets/decisions/decision_status_control_widget.dart';
@@ -13,7 +12,6 @@ import 'package:qfqq/common/widgets/permission_required.dart';
 import 'package:qfqq/common/widgets/details_attribute_widget.dart';
 import 'package:qfqq/common/widgets/details_list_widget.dart';
 import 'package:qfqq/generated/l10n.dart';
-import 'package:qfqq/mobile/widgets/title_with_status.dart';
 
 class DecisionViewPage extends ConsumerWidget {
   final int decisionId;
@@ -59,8 +57,6 @@ class _DecisionViewPageContent extends StatelessWidget {
                       _buildDecisionInfo(context, decision),
                       const SizedBox(height: 16),
                       DecisionHistoryWidget(decisionId: decision.id),
-                      const Spacer(),
-                      DecisionsStatusControlWidget(vm: vm),
                     ],
                   ),
                 ),
@@ -73,15 +69,16 @@ class _DecisionViewPageContent extends StatelessWidget {
   Widget _buildTopCard(BuildContext context, Decision decision) {
     final loc = S.of(context);
 
-    final uiData = getDecisionStatusUI(loc, decision.status);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        TitleWithStatus(
-          title: '${loc.attributeNumber}: ${decision.number}',
-          uiData: uiData,
+        Text(
+          '${loc.attributeNumber}: ${decision.number}',
+          maxLines: 2,
+          style: pageTitleTextStyle(Theme.of(context)),
         ),
+        DecisionsStatusControlWidget(vm: vm),
       ],
     );
   }
