@@ -41,28 +41,17 @@ class _DecisionViewPageContent extends StatelessWidget {
       return Center(child: Text(loc.decisionNotFound));
     }
 
-    return LayoutBuilder(
-      builder:
-          (context, constraints) => SingleChildScrollView(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: constraints.maxHeight),
-              child: Padding(
-                padding: const EdgeInsets.all(8),
-                child: IntrinsicHeight(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildTopCard(context, decision),
-                      const SizedBox(height: 16),
-                      _buildDecisionInfo(context, decision),
-                      const SizedBox(height: 16),
-                      DecisionHistoryWidget(decisionId: decision.id),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
+    return Padding(
+      padding: const EdgeInsets.all(8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildTopCard(context, decision),
+          const SizedBox(height: 16),
+          _buildDecisionInfo(context, decision),
+          Expanded(child: DecisionHistoryWidget(decisionId: decision.id)),
+        ],
+      ),
     );
   }
 
@@ -132,7 +121,6 @@ class _DecisionViewPageContent extends StatelessWidget {
             title: loc.decisionViewPageGoToProject,
             navigate: vm.goToProject,
           ),
-          const SizedBox(height: 8),
         ],
         if (vm.hasMeeting) ...[
           Text(
@@ -144,7 +132,6 @@ class _DecisionViewPageContent extends StatelessWidget {
             title: loc.decisionViewPageGoToAgenda,
             navigate: vm.goToMeeting,
           ),
-          const SizedBox(height: 8),
         ],
 
         const SizedBox(height: 16),
