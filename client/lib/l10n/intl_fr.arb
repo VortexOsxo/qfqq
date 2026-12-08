@@ -389,6 +389,8 @@
   
   "decisionViewPageTitle": "Détails de la décision",
   "decisionHistoryTitle": "Historique",
+  "decisionHistoryShowNewestFirst": "Afficher les plus récents en premier",
+  "decisionHistoryShowOldestFirst": "Afficher les plus anciens en premier",
   "decisionHistoryEmpty": "Aucun historique disponible.",
   "decisionHistoryCreated": "Décision créée",
   "decisionHistoryStatusUpdated": "Statut mis à jour",
