@@ -59,24 +59,25 @@ class _DecisionCommentInputState extends ConsumerState<DecisionCommentInput> {
   @override
   Widget build(BuildContext context) {
     final loc = S.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
       children: [
-        TextField(
-          controller: _commentController,
-          enabled: !_submitting,
-          minLines: 1,
-          maxLines: 4,
-          onChanged: (_) => setState(() {}),
-          decoration: InputDecoration(
-            labelText: loc.decisionHistoryCommentLabel,
-            border: const OutlineInputBorder(),
+        Expanded(
+          child: TextField(
+            controller: _commentController,
+            enabled: !_submitting,
+            onChanged: (_) => setState(() {}),
+            onEditingComplete: () {},
+            onSubmitted: (_) => _submitComment(),
+            decoration: InputDecoration(
+              labelText: loc.decisionHistoryCommentLabel,
+              border: const OutlineInputBorder(),
+            ),
           ),
         ),
-        const SizedBox(height: 8),
-        FilledButton(
-          onPressed:_canSubmit() ? _submitComment : null,
-          child: Text(loc.decisionHistoryCommentSubmit),
+        IconButton(
+          tooltip: loc.chatMessageSend,
+          onPressed: _canSubmit() ? _submitComment : null,
+          icon: const Icon(Icons.send),
         ),
       ],
     );
