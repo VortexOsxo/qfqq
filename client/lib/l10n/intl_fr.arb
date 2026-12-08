@@ -563,6 +563,8 @@
   "commonFormsFixErrors": "Veuillez corriger les erreurs avant de valider.",
   "commonFormsPasswordsDoNotMatch": "Les mots de passe ne correspondent pas",
 
+  "commonDecision": "Décision",
+  "commonHistoryAndComments": "Historique et commentaires",
   "commonObjectDecisions": "Décisions",
   "commonObjectReports": "Rapports",
   "commonObjectInfo": "Infos",

@@ -7,6 +7,7 @@ import 'package:qfqq/common/providers/users_provider.dart';
 import 'package:qfqq/common/theme/styles.dart';
 import 'package:qfqq/common/utils/fromatting.dart';
 import 'package:qfqq/common/utils/get_status_ui.dart';
+import 'package:qfqq/common/utils/platform.dart';
 import 'package:qfqq/common/widgets/decision_view_page/decision_comment_input.dart';
 import 'package:qfqq/common/widgets/status_chip.dart';
 import 'package:qfqq/generated/l10n.dart';
@@ -87,6 +88,7 @@ class _DecisionHistoryWidgetState extends ConsumerState<DecisionHistoryWidget> {
         ),
         const SizedBox(height: 8),
         DecisionCommentInput(key: ValueKey(decisionId), decisionId: decisionId),
+        if (isMobile) const SizedBox(height: 8),
       ],
     );
   }

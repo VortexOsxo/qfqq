@@ -41,15 +41,37 @@ class _DecisionViewPageContent extends StatelessWidget {
       return Center(child: Text(loc.decisionNotFound));
     }
 
-    return Padding(
-      padding: const EdgeInsets.all(8),
+    return DefaultTabController(
+      length: 2,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildTopCard(context, decision),
-          const SizedBox(height: 16),
-          _buildDecisionInfo(context, decision),
-          Expanded(child: DecisionHistoryWidget(decisionId: decision.id)),
+          TabBar(
+            tabs: [
+              Tab(text: loc.commonDecision),
+              Tab(text: loc.commonHistoryAndComments),
+            ],
+          ),
+          Expanded(
+            child: TabBarView(
+              children: [
+                Padding(
+                  padding: EdgeInsetsGeometry.all(8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildTopCard(context, decision),
+                      const SizedBox(height: 16),
+                      _buildDecisionInfo(context, decision),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: EdgeInsetsGeometry.all(8),
+                  child: DecisionHistoryWidget(decisionId: decision.id),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );

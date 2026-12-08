@@ -562,6 +562,8 @@
   "commonFormsFixErrors": "Please fix the errors before submitting.",
   "commonFormsPasswordsDoNotMatch": "The passwords do not match",
 
+  "commonDecision": "Decision",
+  "commonHistoryAndComments": "History and Comments",
   "commonObjectDecisions": "Decisions",
   "commonObjectReports": "Reports",
   "commonObjectInfo": "Info",
