@@ -11,26 +11,59 @@ import 'package:qfqq/common/widgets/decision_view_page/decision_comment_input.da
 import 'package:qfqq/common/widgets/status_chip.dart';
 import 'package:qfqq/generated/l10n.dart';
 
-class DecisionHistoryWidget extends ConsumerWidget {
+class DecisionHistoryWidget extends ConsumerStatefulWidget {
   final int decisionId;
 
   const DecisionHistoryWidget({super.key, required this.decisionId});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DecisionHistoryWidget> createState() => _DecisionHistoryWidgetState();
+}
+
+class _DecisionHistoryWidgetState extends ConsumerState<DecisionHistoryWidget> {
+  final _scrollController = ScrollController();
+  bool _newestFirst = false;
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final loc = S.of(context);
-    final events = ref.watch(decisionEventsProvider(decisionId));
+    final decisionId = widget.decisionId;
+
+    final eventsProvider = decisionEventsProvider(decisionId);
+    final events = ref.watch(eventsProvider);
+
+    ref.listen(eventsProvider, (previous, next) => _scrollToLatest());
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          loc.decisionHistoryTitle,
-          style: contentSectionTitleTextStyle(Theme.of(context)),
+        Row(
+          children: [
+            IconButton(
+              visualDensity: VisualDensity.compact,
+              iconSize: 20,
+              tooltip: _newestFirst
+                  ? loc.decisionHistoryShowOldestFirst
+                  : loc.decisionHistoryShowNewestFirst,
+              onPressed: () => setState(() => _newestFirst = !_newestFirst),
+              icon: Icon(_newestFirst ? Icons.arrow_upward : Icons.arrow_downward),
+            ),
+            Text(
+              loc.decisionHistoryTitle,
+              style: contentSectionTitleTextStyle(Theme.of(context)),
+            ),
+          ],
         ),
         const SizedBox(height: 8),
         Expanded(
           child: SingleChildScrollView(
+            controller: _scrollController,
             child: events.when(
               loading: () => const CircularProgressIndicator(),
               error: (_, __) => const SizedBox.shrink(),
@@ -42,7 +75,7 @@ class DecisionHistoryWidget extends ConsumerWidget {
                   children: [
                     for (var index = 0; index < events.length; index++)
                       _DecisionHistoryEntry(
-                        event: events[index],
+                        event: events[_newestFirst ? events.length - 1 - index : index],
                         isFirst: index == 0,
                         isLast: index == events.length - 1,
                       ),
@@ -56,6 +89,18 @@ class DecisionHistoryWidget extends ConsumerWidget {
         DecisionCommentInput(key: ValueKey(decisionId), decisionId: decisionId),
       ],
     );
+  }
+
+  void _scrollToLatest() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _scrollController.hasClients) {
+        _scrollController.jumpTo(
+          _newestFirst
+              ? _scrollController.position.minScrollExtent
+              : _scrollController.position.maxScrollExtent,
+        );
+      }
+    });
   }
 }
 
