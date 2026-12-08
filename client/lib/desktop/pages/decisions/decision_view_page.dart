@@ -84,25 +84,23 @@ class _DecisionViewPageContent extends StatelessWidget {
   }
 
   Widget _internalContent(BuildContext context, S loc, ThemeData theme, Decision decision) {
-    return SingleChildScrollView(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            loc.decisionListDescription,
-            style: contentSectionTitleTextStyle(Theme.of(context)),
-          ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          loc.decisionListDescription,
+          style: contentSectionTitleTextStyle(Theme.of(context)),
+        ),
+        const SizedBox(height: 16),
+        Text(decision.description, style: theme.textTheme.bodyLarge),
+        if (decision.completedDate != null ||
+            decision.completedMessage?.trim().isNotEmpty == true) ...[
           const SizedBox(height: 16),
-          Text(decision.description, style: theme.textTheme.bodyLarge),
-          if (decision.completedDate != null ||
-              decision.completedMessage?.trim().isNotEmpty == true) ...[
-            const SizedBox(height: 16),
-            _buildCompletionDetails(context, loc, theme, decision),
-          ],
-          const SizedBox(height: 24),
-          DecisionHistoryWidget(decisionId: decision.id),
+          _buildCompletionDetails(context, loc, theme, decision),
         ],
-      ),
+        const SizedBox(height: 24),
+        Expanded(child: DecisionHistoryWidget(decisionId: decision.id)),
+      ],
     );
   }
 

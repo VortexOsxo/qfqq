@@ -29,24 +29,28 @@ class DecisionHistoryWidget extends ConsumerWidget {
           style: contentSectionTitleTextStyle(Theme.of(context)),
         ),
         const SizedBox(height: 8),
-        events.when(
-          loading: () => const CircularProgressIndicator(),
-          error: (_, __) => const SizedBox.shrink(),
-          data: (events) {
-            if (events.isEmpty) return Text(loc.decisionHistoryEmpty);
+        Expanded(
+          child: SingleChildScrollView(
+            child: events.when(
+              loading: () => const CircularProgressIndicator(),
+              error: (_, __) => const SizedBox.shrink(),
+              data: (events) {
+                if (events.isEmpty) return Text(loc.decisionHistoryEmpty);
 
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (var index = 0; index < events.length; index++)
-                  _DecisionHistoryEntry(
-                    event: events[index],
-                    isFirst: index == 0,
-                    isLast: index == events.length - 1,
-                  ),
-              ],
-            );
-          },
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (var index = 0; index < events.length; index++)
+                      _DecisionHistoryEntry(
+                        event: events[index],
+                        isFirst: index == 0,
+                        isLast: index == events.length - 1,
+                      ),
+                  ],
+                );
+              },
+            ),
+          ),
         ),
         const SizedBox(height: 8),
         DecisionCommentInput(key: ValueKey(decisionId), decisionId: decisionId),
