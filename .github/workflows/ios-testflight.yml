@@ -89,6 +89,8 @@ jobs:
                   or profile.get("ProvisionedDevices")
                   or profile.get("ProvisionsAllDevices")):
               raise ValueError("Provisioning profile must be an App Store Connect distribution profile")
+          if profile["Entitlements"].get("aps-environment") != "production":
+              raise ValueError("Provisioning profile must enable production push notifications")
           uuid = profile["UUID"]
           with (temp / "ios-export-options.plist").open("wb") as f:
               plistlib.dump({
@@ -143,6 +145,29 @@ jobs:
           flutter build ipa --release --build-number="$BUILD_NUMBER" \
             --dart-define-from-file="$RUNNER_TEMP/ios-dart-defines.json" \
             --export-options-plist="$RUNNER_TEMP/ios-export-options.plist"
+          shopt -s nullglob
+          ipa_files=(build/ios/ipa/*.ipa)
+          if [[ ${#ipa_files[@]} -ne 1 ]]; then
+            echo "::error::Expected exactly one exported IPA"
+            exit 1
+          fi
+          unzip -q "${ipa_files[0]}" -d "$RUNNER_TEMP/ios-ipa"
+          app_dirs=("$RUNNER_TEMP"/ios-ipa/Payload/*.app)
+          if [[ ${#app_dirs[@]} -ne 1 ]]; then
+            echo "::error::Expected exactly one app in the IPA"
+            exit 1
+          fi
+          codesign -d --entitlements :- "${app_dirs[0]}" > "$RUNNER_TEMP/ios-entitlements.plist"
+          python3 - <<'PY'
+          import os
+          import plistlib
+          from pathlib import Path
+
+          with (Path(os.environ["RUNNER_TEMP"]) / "ios-entitlements.plist").open("rb") as f:
+              entitlements = plistlib.load(f)
+          if entitlements.get("aps-environment") != "production":
+              raise ValueError("Signed IPA must have the production push notification entitlement")
+          PY
 
       - name: Upload to App Store Connect
         shell: bash

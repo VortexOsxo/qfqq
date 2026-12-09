@@ -26,10 +26,7 @@ class DefaultFirebaseOptions {
       case TargetPlatform.android:
         return android;
       case TargetPlatform.iOS:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for ios - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return ios;
       case TargetPlatform.macOS:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for macos - '
@@ -65,5 +62,13 @@ class DefaultFirebaseOptions {
     authDomain: 'qui-fait-quoi-quand.firebaseapp.com',
     storageBucket: 'qui-fait-quoi-quand.firebasestorage.app',
     measurementId: 'G-V0JJDE00W3',
+  );
+  static const FirebaseOptions ios = FirebaseOptions(
+    apiKey: 'AIzaSyAmjJfWvP6RNNqQ6a_DopnwW22ZWYxiPQA',
+    appId: '1:781038914855:ios:1eacf7173c756cb6812d02',
+    messagingSenderId: '781038914855',
+    projectId: 'qui-fait-quoi-quand',
+    storageBucket: 'qui-fait-quoi-quand.firebasestorage.app',
+    iosBundleId: 'com.quifaitquoiquand.app',
   );
 }

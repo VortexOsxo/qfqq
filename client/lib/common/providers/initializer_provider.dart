@@ -18,7 +18,7 @@ final initializationProvider = Provider<int>((ref) {
   ref.read(meetingsAgendasProvider.notifier);
   ref.read(invitationsProvider.notifier);
 
-  if (platformType == PlatformType.mobile && !isIOS) {
+  if (platformType == PlatformType.mobile) {
     ref.read(pushNotificationServiceProvider);
   }
 

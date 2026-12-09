@@ -13,11 +13,9 @@ import 'package:qfqq/mobile/mobile_app.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  if (!isIOS) {
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
-    );
-  }
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
 
   WebSocketService.connect();
 
