@@ -48,6 +48,7 @@ class _DecisionHistoryWidgetState extends ConsumerState<DecisionHistoryWidget> {
           children: [
             IconButton(
               visualDensity: VisualDensity.compact,
+              color: Theme.of(context).colorScheme.primary,
               iconSize: 20,
               tooltip: _newestFirst
                   ? loc.decisionHistoryShowOldestFirst
@@ -63,26 +64,32 @@ class _DecisionHistoryWidgetState extends ConsumerState<DecisionHistoryWidget> {
         ),
         const SizedBox(height: 8),
         Expanded(
-          child: SingleChildScrollView(
-            controller: _scrollController,
-            child: events.when(
-              loading: () => const CircularProgressIndicator(),
-              error: (_, __) => const SizedBox.shrink(),
-              data: (events) {
-                if (events.isEmpty) return Text(loc.decisionHistoryEmpty);
+          child: Padding(
+            padding: EdgeInsetsGeometry.directional(start: 13),
+            child: SingleChildScrollView(
+              controller: _scrollController,
+              child: events.when(
+                loading: () => const CircularProgressIndicator(),
+                error: (_, __) => const SizedBox.shrink(),
+                data: (events) {
+                  if (events.isEmpty) return Text(loc.decisionHistoryEmpty);
 
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (var index = 0; index < events.length; index++)
-                      _DecisionHistoryEntry(
-                        event: events[_newestFirst ? events.length - 1 - index : index],
-                        isFirst: index == 0,
-                        isLast: index == events.length - 1,
-                      ),
-                  ],
-                );
-              },
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (var index = 0; index < events.length; index++)
+                        _DecisionHistoryEntry(
+                          event:
+                              events[_newestFirst
+                                  ? events.length - 1 - index
+                                  : index],
+                          isFirst: index == 0,
+                          isLast: index == events.length - 1,
+                        ),
+                    ],
+                  );
+                },
+              ),
             ),
           ),
         ),
