@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qfqq/common/providers/decision_events_provider.dart';
 import 'package:qfqq/common/providers/decisions_provider.dart';
+import 'package:qfqq/common/theme/styles.dart';
 import 'package:qfqq/generated/l10n.dart';
 
 class DecisionCommentInput extends ConsumerStatefulWidget {
@@ -59,6 +60,8 @@ class _DecisionCommentInputState extends ConsumerState<DecisionCommentInput> {
   @override
   Widget build(BuildContext context) {
     final loc = S.of(context);
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Row(
       children: [
         Expanded(
@@ -68,16 +71,13 @@ class _DecisionCommentInputState extends ConsumerState<DecisionCommentInput> {
             onChanged: (_) => setState(() {}),
             onEditingComplete: () {},
             onSubmitted: (_) => _submitComment(),
-            decoration: InputDecoration(
-              labelText: loc.decisionHistoryCommentLabel,
-              border: const OutlineInputBorder(),
-            ),
+            decoration: chatInputDecoration(
+              colorScheme,
+              _canSubmit() ? _submitComment : null,
+              loc.decisionHistoryCommentHint,
+              loc.decisionHistoryCommentLabel,
+            )
           ),
-        ),
-        IconButton(
-          tooltip: loc.chatMessageSend,
-          onPressed: _canSubmit() ? _submitComment : null,
-          icon: const Icon(Icons.send),
         ),
       ],
     );
