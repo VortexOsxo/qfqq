@@ -41,3 +41,36 @@ TextStyle contentSectionTitleTextStyle(ThemeData theme) {
   return theme.textTheme.titleMedium!.copyWith(fontWeight: FontWeight.bold);
 }
 
+InputDecoration chatInputDecoration(
+  ColorScheme colorScheme,
+  void Function()? onPressed,
+  String hint,
+  String tooltip,
+) {
+  return InputDecoration(
+    hintText: hint,
+    filled: true,
+    fillColor: colorScheme.surface,
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: BorderSide(width: 2),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: BorderSide(color: colorScheme.primary, width: 2),
+    ),
+    suffixIcon: Padding(
+      padding: EdgeInsetsGeometry.directional(end: 8),
+      child: IconButton.filled(
+        style: IconButton.styleFrom(
+          backgroundColor: colorScheme.primary,
+          foregroundColor: colorScheme.onPrimary,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+        ),
+        tooltip: tooltip,
+        onPressed: onPressed,
+        icon: const Icon(Icons.near_me_rounded),
+      ),
+    ),
+  );
+}

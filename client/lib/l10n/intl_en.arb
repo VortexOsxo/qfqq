@@ -394,6 +394,7 @@
   "decisionHistoryCreated": "Decision created",
   "decisionHistoryStatusUpdated": "Status updated",
   "decisionHistoryCommented": "Comment added",
+  "decisionHistoryCommentHint": "Write a comment",
   "decisionHistoryCommentLabel": "Add a comment",
   "decisionHistoryCommentFailed": "Could not post the comment.",
   "decisionHistoryStatusValue": "Status updated: {status}",

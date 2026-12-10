@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qfqq/common/providers/chats_provider.dart';
+import 'package:qfqq/common/theme/styles.dart';
 import 'package:qfqq/generated/l10n.dart';
 
 class ChatMessageInput extends ConsumerStatefulWidget {
@@ -35,6 +36,8 @@ class _ChatMessageInputState extends ConsumerState<ChatMessageInput> {
     final loc = S.of(context);
     final canSend = _controller.text.trim().isNotEmpty;
 
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Padding(
       padding: const EdgeInsets.all(12),
       child: Row(
@@ -45,16 +48,13 @@ class _ChatMessageInputState extends ConsumerState<ChatMessageInput> {
               onChanged: (_) => setState(() {}),
               onEditingComplete: () {},
               onSubmitted: (_) => _send(),
-              decoration: InputDecoration(
-                hintText: loc.chatMessageHint,
-                border: const OutlineInputBorder(),
-              ),
+              decoration: chatInputDecoration(
+                colorScheme,
+                canSend ? _send : null,
+                loc.chatMessageHint,
+                loc.chatMessageSend,
+              ), 
             ),
-          ),
-          IconButton(
-            tooltip: loc.chatMessageSend,
-            onPressed: canSend ? _send : null,
-            icon: const Icon(Icons.send),
           ),
         ],
       ),
