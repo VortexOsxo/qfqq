@@ -1,0 +1,32 @@
+<section class="page-heading">
+  <div><p class="eyebrow">{{ 'WORKSPACE DIRECTORY' | t }}</p><h1>{{ 'Organizations' | t }}</h1><p>{{ 'Explore the teams building better decisions together.' | t }}</p></div>
+  <button class="secondary-button" (click)="data.load(true)" [disabled]="data.loading()"><app-icon name="refresh" [size]="16" [class.spinning]="data.loading()" /> {{ 'Refresh data' | t }}</button>
+</section>
+
+@if (data.error()) { <div class="error-banner" role="alert">{{ data.error() | t }} <button (click)="data.load(true)">{{ 'Try again' | t }}</button></div> }
+
+<section class="directory-controls">
+  <div class="search-box"><app-icon name="search" [size]="18" /><input #searchInput type="search" [placeholder]="'Search by organization, slug or ID…' | t" [value]="search()" (input)="updateSearch(searchInput.value)" [attr.aria-label]="'Search organizations' | t" />@if (search()) { <button class="icon-button" [attr.aria-label]="'Clear search' | t" (click)="updateSearch(''); searchInput.value = ''"><app-icon name="close" [size]="15" /></button> }</div>
+  <div class="controls-right"><span class="organization-count">@if (!data.loading() || data.loaded()) { <strong>{{ filteredOrganizations().length }}</strong> {{ (filteredOrganizations().length === 1 ? 'organization' : 'organizations') | t }} }</span><select [attr.aria-label]="'Sort organizations' | t" [value]="sort()" (change)="sort.set($any($event.target).value); page.set(1)"><option value="name-asc">{{ 'Name (A–Z)' | t }}</option><option value="name-desc">{{ 'Name (Z–A)' | t }}</option><option value="newest">{{ 'Newest first' | t }}</option><option value="oldest">{{ 'Oldest first' | t }}</option><option value="slug">{{ 'Slug (A–Z)' | t }}</option></select></div>
+</section>
+
+@if (data.loading() && !data.loaded()) {
+  <div class="organization-grid">@for (item of [1,2,3,4,5,6]; track item) { <div class="organization-card skeleton-card"><span class="skeleton avatar"></span><span class="skeleton title"></span><span class="skeleton text"></span><span class="skeleton footer"></span></div> }</div>
+} @else if (visibleOrganizations().length) {
+  <div class="organization-grid">
+    @for (organization of visibleOrganizations(); track organization.id) {
+      <article class="organization-card" tabindex="0" (click)="openOrganization(organization.id)" (keydown.enter)="openOrganization(organization.id)">
+        <div class="card-top"><span class="org-avatar" [class]="avatarClass(organization.id)">{{ organizationInitials(organization) }}</span><span class="org-id">#{{ organization.id }}</span></div>
+        <h2>{{ organization.name }}</h2><p class="slug"><span>&#64;</span>{{ organization.slug }}</p>
+        <div class="card-footer"><span class="payment-status" [class.paying]="organization.isPaying"><i></i> {{ (organization.isPaying ? 'Paying' : 'Not paying') | t }}</span><span>{{ 'View details' | t }} <app-icon name="chevron-right" [size]="13" /></span></div>
+      </article>
+    }
+  </div>
+} @else {
+  <div class="empty-state standalone"><span><app-icon name="search" [size]="25" /></span><h2>{{ (search() ? 'No matching organizations' : 'No organizations yet') | t }}</h2><p>{{ (search() ? 'Try a different organization name, slug or ID.' : 'Organization workspaces will appear here.') | t }}</p>@if (search()) { <button class="secondary-button" (click)="updateSearch(''); searchInput.value = ''">{{ 'Clear search' | t }}</button> }</div>
+}
+
+@if (filteredOrganizations().length > pageSize) {
+  <div class="pagination"><span>{{ 'Showing' | t }} {{ (page() - 1) * pageSize + 1 }}–{{ min(page() * pageSize, filteredOrganizations().length) }} {{ 'of' | t }} {{ filteredOrganizations().length }}</span><div><button class="icon-button" [disabled]="page() === 1" (click)="page.set(page() - 1)" [attr.aria-label]="'Previous page' | t"><app-icon name="chevron-right" class="previous" [size]="16" /></button><span>{{ 'Page' | t }} {{ min(page(), pageCount()) }} {{ 'of' | t }} {{ pageCount() }}</span><button class="icon-button" [disabled]="page() >= pageCount()" (click)="page.set(page() + 1)" [attr.aria-label]="'Next page' | t"><app-icon name="chevron-right" [size]="16" /></button></div></div>
+}
+

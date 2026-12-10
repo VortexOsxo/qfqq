@@ -1,17 +1,11 @@
 import click
-import jwt
 
 from flask.cli import with_appcontext
 from flask import current_app
 from datetime import datetime, timedelta
 
-def get_auth_headers(client, user_id=1, org_id=1):
-    app = client.application
-    token = jwt.encode(
-        {"user_id": user_id, "org_id": org_id}, app.config["SECRET_KEY"], algorithm="HS256"
-    )
-    return {"Authorization": f"Bearer {token}", "QfqqVersion": "1.0.0"}
-
+from tests.api.utils import get_auth_headers
+from flaskr.utils.token import decode_token
 
 def add_project(client, headers, title, goals, supervisorId):
     result = client.post(
@@ -205,11 +199,7 @@ def mock_command():
             "Authorization": f"Bearer {org_resp.get_json()['session_token']}",
             "QfqqVersion": "1.0.0",
         }
-        org_id = jwt.decode(
-            org_resp.get_json()["session_token"],
-            client.application.config["SECRET_KEY"],
-            algorithms=["HS256"],
-        )["org_id"]
+        org_id = decode_token(org_resp.get_json()["session_token"])["org_id"]
 
         for email in (alexandre_email, sophie_email):
             invite_resp = client.post(

@@ -58,11 +58,26 @@ class UserDataHandler:
         return [User(*user) for user in users]
 
     @classmethod
+    def get_all_users(cls):
+        users = read_query("SELECT u.* FROM public.users u;")
+        return [User(*user) for user in users]
+
+    @classmethod
     def get_user_by_id(cls, id: int):
         query = f"SELECT * from users WHERE id = %s LIMIT 1;"
         params = (id,)
         users = read_query(query, params)
         return User(*users[0]) if users else None
+
+    @classmethod
+    def get_user_orgs(cls, userId: int):
+        query = """
+            SELECT o.id, o.slug, o.name FROM public.organizations o
+            JOIN public.memberships m ON o.id = m.orgId
+            WHERE m.userId = %s;
+        """
+        orgs = read_query(query, (userId,))
+        return [org for org in orgs]
 
     @classmethod
     def get_user_by_email(cls, email: str):

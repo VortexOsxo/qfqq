@@ -1,18 +1,36 @@
-from flask import Blueprint, jsonify, g
+from flask import Blueprint, jsonify, g, request
 
 from flaskr.database import UserDataHandler, RoleDataHandler, NotificationOffsetDataHandler
-from flaskr.blueprints.before_request import login_required
+from flaskr.blueprints.before_request import login_required, admin_required
 from flaskr.blueprints.middlewares import permission_middleware, Permission
 from flaskr.services.inputs import input_middleware, LambdaBuilder, RoleIdValidator, StringValidator, BooleanValidator
 
 users_bp = Blueprint('users', __name__, url_prefix='/users')
-users_bp.before_request(login_required)
+
+@users_bp.before_request
+def authorize_user_request():
+    if request.endpoint in ('users.get_all_users', 'users.get_user_orgs'):
+        return admin_required()
+    return login_required()
 
 @users_bp.route('', methods=['GET'])
 def get_users():
     users = UserDataHandler.get_users(g.org_id)
     return jsonify([user.to_dict() for user in users]), 200
 
+@users_bp.get('/all')
+def get_all_users():
+    users = UserDataHandler.get_all_users()
+    return jsonify([user.to_dict() for user in users]), 200
+
+@users_bp.get("/<int:id>/orgs")
+def get_user_orgs(id: int):
+    orgs = UserDataHandler.get_user_orgs(id)
+    return jsonify([{
+        "id": org[0],
+        "slug": org[1],
+        "name": org[2],
+    } for org in orgs]), 200
 
 @users_bp.get("/permissions")
 @permission_middleware(Permission.ManageTeam)

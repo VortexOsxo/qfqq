@@ -1,0 +1,54 @@
+<div class="admin-layout">
+  @if (menuOpen()) { <button class="sidebar-backdrop" [attr.aria-label]="'Close navigation' | t" (click)="menuOpen.set(false)"></button> }
+  <aside class="sidebar" [class.open]="menuOpen()">
+    <div class="sidebar-header">
+      <a class="brand" routerLink="/overview">
+        <span class="brand-mark">Q<span></span></span>
+        <span>QFQQ <small>ADMIN</small></span>
+      </a>
+      <button class="icon-button close-menu" [attr.aria-label]="'Close navigation' | t" (click)="menuOpen.set(false)"><app-icon name="close" /></button>
+    </div>
+
+    <div class="workspace-label">{{ 'WORKSPACE' | t }}</div>
+    <nav [attr.aria-label]="'Main navigation' | t">
+      <a routerLink="/overview" routerLinkActive="active"><app-icon name="overview" [size]="19" /><span>{{ 'Overview' | t }}</span></a>
+      <a routerLink="/organizations" routerLinkActive="active"><app-icon name="organizations" [size]="19" /><span>{{ 'Organizations' | t }}</span></a>
+      <a routerLink="/users" routerLinkActive="active"><app-icon name="users" [size]="19" /><span>{{ 'Users' | t }}</span></a>
+      <a routerLink="/invitations" routerLinkActive="active"><app-icon name="mail" [size]="19" /><span>{{ 'Invitations' | t }}</span></a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="secure-card">
+        <span><app-icon name="shield" [size]="20" /></span>
+        <div><strong>{{ 'Admin workspace' | t }}</strong><small>{{ 'Secure & private' | t }}</small></div>
+      </div>
+      <div class="sidebar-user">
+        <span class="admin-avatar">A</span>
+        <span><strong>{{ 'Administrator' | t }}</strong><small>{{ 'Full access' | t }}</small></span>
+        <button class="icon-button" [title]="'Sign out' | t" [attr.aria-label]="'Sign out' | t" (click)="logout()"><app-icon name="logout" [size]="18" /></button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main-area">
+    <header class="topbar">
+      <button class="icon-button menu-button" [attr.aria-label]="'Open navigation' | t" (click)="menuOpen.set(true)"><app-icon name="menu" /></button>
+      <div class="breadcrumb"><span>{{ 'Admin' | t }}</span><app-icon name="chevron-right" [size]="14" /><strong>{{ 'Workspace' | t }}</strong></div>
+      <div class="topbar-right">
+        <button class="language-toggle" (click)="i18n.toggle()" [attr.aria-label]="(i18n.language() === 'en' ? 'Switch to French' : 'Switch to English') | t">{{ i18n.language() === 'en' ? 'FR' : 'EN' }}</button>
+        <div class="profile-wrap">
+          <button class="profile-button" (click)="profileOpen.set(!profileOpen())" [attr.aria-expanded]="profileOpen()">
+            <span class="admin-avatar">A</span><span class="profile-name">{{ 'Administrator' | t }}</span><app-icon name="chevron-right" [size]="14" />
+          </button>
+          @if (profileOpen()) {
+            <div class="profile-menu">
+              <div><strong>{{ 'Administrator' | t }}</strong><small>{{ 'Signed in with admin access' | t }}</small></div>
+              <button (click)="logout()"><app-icon name="logout" [size]="17" /> {{ 'Sign out' | t }}</button>
+            </div>
+          }
+        </div>
+      </div>
+    </header>
+    <main class="page-content"><router-outlet /></main>
+  </div>
+</div>

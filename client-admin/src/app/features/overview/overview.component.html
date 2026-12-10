@@ -1,0 +1,75 @@
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">{{ 'WORKSPACE OVERVIEW' | t }}</p>
+    <h1>{{ 'Overview' | t }}</h1>
+    <p>{{ 'Here’s what’s happening across your QFQQ community.' | t }}</p>
+  </div>
+  <div class="heading-actions">
+    <button class="secondary-button refresh-button" (click)="data.load(true)" [disabled]="data.loading()" [title]="'Refresh data' | t">
+      <app-icon name="refresh" [size]="16" [class.spinning]="data.loading()" /> {{ 'Refresh' | t }}
+    </button>
+  </div>
+</section>
+
+@if (data.error() && !data.loaded()) {
+  <div class="error-state"><app-icon name="refresh" [size]="28" /><h2>{{ 'Unable to load the workspace' | t }}</h2><p>{{ data.error() | t }}</p><button class="primary-button" (click)="data.load(true)">{{ 'Try again' | t }}</button></div>
+} @else {
+  <div class="stats-grid">
+    <article class="stat-card">
+      <div class="stat-top"><span class="stat-icon violet"><app-icon name="organizations" [size]="22" /></span><span class="stat-tag">{{ 'WORKSPACES' | t }}</span></div>
+      <div class="stat-value">@if (data.loading() && !data.loaded()) { <span class="skeleton number"></span> } @else { {{ data.organizations().length | number }} }</div>
+      <h2>{{ 'Organizations' | t }}</h2><p>{{ 'Active teams in your community' | t }}</p>
+      <a routerLink="/organizations">{{ 'View organizations' | t }} <app-icon name="arrow-up-right" [size]="15" /></a>
+    </article>
+    <article class="stat-card">
+      <div class="stat-top"><span class="stat-icon blue"><app-icon name="users" [size]="22" /></span><span class="stat-tag">{{ 'DIRECTORY' | t }}</span></div>
+      <div class="stat-value">@if (data.loading() && !data.loaded()) { <span class="skeleton number"></span> } @else { {{ data.users().length | number }} }</div>
+      <h2>{{ 'Total users' | t }}</h2><p>{{ 'People registered on QFQQ' | t }}</p>
+      <a routerLink="/users">{{ 'View all users' | t }} <app-icon name="arrow-up-right" [size]="15" /></a>
+    </article>
+    <article class="stat-card">
+      <div class="stat-top"><span class="stat-icon teal"><app-icon name="overview" [size]="22" /></span><span class="stat-tag">{{ 'COMMUNITY' | t }}</span></div>
+      <div class="stat-value">@if (data.loading() && !data.loaded()) { <span class="skeleton number"></span> } @else { {{ averageUsers() | number: '1.1-1' }} }</div>
+      <h2>{{ 'Users per organization' | t }}</h2><p>{{ 'Average workspace community size' | t }}</p>
+      <span class="stat-footnote">{{ 'Across all registered workspaces' | t }}</span>
+    </article>
+  </div>
+
+  <div class="overview-grid">
+    <section class="content-card directory-preview">
+      <div class="card-heading"><div><h2>{{ 'Organizations' | t }}</h2><p>{{ 'Your latest team workspaces' | t }}</p></div><a routerLink="/organizations">{{ 'View all' | t }} <app-icon name="chevron-right" [size]="14" /></a></div>
+      @if (data.loading() && !data.loaded()) {
+        <div class="preview-loading">@for (row of [1,2,3,4,5]; track row) { <div><span class="skeleton avatar"></span><span class="skeleton text"></span></div> }</div>
+      } @else if (recentOrganizations().length) {
+        <div class="people-list">
+          @for (organization of recentOrganizations(); track organization.id) {
+            <a class="person-row" [routerLink]="['/organizations', organization.id]">
+              <span class="avatar avatar-violet">{{ organizationInitials(organization) }}</span>
+              <span class="person-name"><strong>{{ organization.name }}</strong><small>{{ organization.slug }}</small></span>
+              <span class="member-id">#{{ organization.id }}</span><app-icon name="chevron-right" [size]="16" />
+            </a>
+          }
+        </div>
+      } @else { <div class="empty-preview"><app-icon name="organizations" /><p>{{ 'No organizations have been added yet.' | t }}</p></div> }
+    </section>
+
+    <section class="content-card directory-preview">
+      <div class="card-heading"><div><h2>{{ 'Recently added users' | t }}</h2><p>{{ 'The newest members of your community' | t }}</p></div><a routerLink="/users">{{ 'View all' | t }} <app-icon name="chevron-right" [size]="14" /></a></div>
+      @if (data.loading() && !data.loaded()) {
+        <div class="preview-loading">@for (row of [1,2,3,4,5]; track row) { <div><span class="skeleton avatar"></span><span class="skeleton text"></span></div> }</div>
+      } @else if (recentUsers().length) {
+        <div class="people-list">
+          @for (user of recentUsers(); track user.id) {
+            <a class="person-row" routerLink="/users" [queryParams]="{ user: user.id }">
+              <span class="avatar avatar-blue">{{ userInitials(user) }}</span>
+              <span class="person-name"><strong>{{ user.firstName }} {{ user.lastName }}</strong><small>{{ user.email }}</small></span>
+              <span class="member-id">#{{ user.id }}</span><app-icon name="chevron-right" [size]="16" />
+            </a>
+          }
+        </div>
+      } @else { <div class="empty-preview"><app-icon name="users" /><p>{{ 'No users have been added yet.' | t }}</p></div> }
+    </section>
+  </div>
+
+  <div class="admin-note"><span><app-icon name="shield" [size]="20" /></span><div><strong>{{ 'You’re in the admin workspace' | t }}</strong><p>{{ 'Information shown here is read-only and available to authorized administrators only.' | t }}</p></div><span class="live-badge"><i></i> {{ 'Live data' | t }}</span></div>
+}

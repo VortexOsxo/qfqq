@@ -1,0 +1,47 @@
+<section class="page-heading">
+  <div><p class="eyebrow">{{ 'COMMUNITY DIRECTORY' | t }}</p><h1>{{ 'Users' | t }}</h1><p>{{ 'Find and manage everyone registered on QFQQ.' | t }}</p></div>
+  <button class="secondary-button" (click)="data.load(true)" [disabled]="data.loading()"><app-icon name="refresh" [size]="16" [class.spinning]="data.loading()" /> {{ 'Refresh data' | t }}</button>
+</section>
+
+@if (data.error()) { <div class="error-banner" role="alert">{{ data.error() | t }} <button (click)="data.load(true)">{{ 'Try again' | t }}</button></div> }
+
+<section class="directory-card">
+  <div class="directory-toolbar">
+    <div class="search-box"><app-icon name="search" [size]="18" /><input #searchInput type="search" [placeholder]="'Search by name, email or user ID…' | t" [value]="search()" (input)="updateSearch(searchInput.value)" [attr.aria-label]="'Search users' | t" />@if (search()) { <button class="icon-button" [attr.aria-label]="'Clear search' | t" (click)="updateSearch(''); searchInput.value = ''"><app-icon name="close" [size]="15" /></button> }</div>
+    <div class="toolbar-right"><select [attr.aria-label]="'Filter by organization' | t" [value]="organization()" (change)="updateOrganization($any($event.target).value)"><option value="all">{{ 'All organizations' | t }}</option><option value="none">{{ 'No organization' | t }}</option>@for (organization of data.organizations(); track organization.id) { <option [value]="organization.id">{{ organization.name }}</option> }</select><label for="sort">{{ 'Sort by' | t }}</label><select id="sort" [value]="sort()" (change)="sort.set($any($event.target).value); page.set(1)"><option value="name-asc">{{ 'Name (A–Z)' | t }}</option><option value="name-desc">{{ 'Name (Z–A)' | t }}</option><option value="newest">{{ 'Newest first' | t }}</option><option value="oldest">{{ 'Oldest first' | t }}</option><option value="email">{{ 'Email (A–Z)' | t }}</option></select></div>
+  </div>
+  <div class="results-meta"><span>@if (!data.loading() || data.loaded()) { <strong>{{ filteredUsers().length }}</strong> {{ (filteredUsers().length === 1 ? 'user' : 'users') | t }} } @else { {{ 'Loading users…' | t }} }</span>@if (search()) { <span>{{ 'Results for' | t }} “{{ search() }}”</span> }</div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>{{ 'USER' | t }}</th><th>{{ 'EMAIL ADDRESS' | t }}</th><th>{{ 'USER ID' | t }}</th><th><span class="sr-only">{{ 'View' | t }}</span></th></tr></thead>
+      <tbody>
+        @if (data.loading() && !data.loaded()) {
+          @for (row of [1,2,3,4,5,6]; track row) { <tr class="loading-row"><td><div class="user-cell"><span class="skeleton avatar"></span><span class="skeleton text"></span></div></td><td><span class="skeleton text"></span></td><td><span class="skeleton short"></span></td><td></td></tr> }
+        } @else {
+          @for (user of visibleUsers(); track user.id) {
+            <tr tabindex="0" (click)="openUser(user.id)" (keydown.enter)="openUser(user.id)">
+              <td><div class="user-cell"><span class="avatar avatar-blue">{{ userInitials(user) }}</span><span><strong>{{ user.firstName }} {{ user.lastName }}</strong><small>{{ (user.organizationName ?? 'No organization') | t }}</small></span></div></td>
+              <td><span class="email-cell">{{ user.email }}</span></td><td><span class="id-badge">#{{ user.id }}</span></td><td><button class="icon-button row-action" [attr.aria-label]="('View' | t) + ' ' + user.firstName + ' ' + user.lastName" (click)="openUser(user.id); $event.stopPropagation()"><app-icon name="chevron-right" [size]="17" /></button></td>
+            </tr>
+          } @empty {
+            <tr><td colspan="4"><div class="empty-state"><span><app-icon name="search" [size]="25" /></span><h2>{{ (search() || organization() !== 'all' ? 'No matching users' : 'No users yet') | t }}</h2><p>{{ (search() || organization() !== 'all' ? 'Try a different search or organization filter.' : 'Registered users will appear here.') | t }}</p>@if (search() || organization() !== 'all') { <button class="secondary-button" (click)="clearFilters(); searchInput.value = ''">{{ 'Clear filters' | t }}</button> }</div></td></tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+  @if (filteredUsers().length > pageSize) {
+    <div class="pagination"><span>{{ 'Showing' | t }} {{ (page() - 1) * pageSize + 1 }}–{{ min(page() * pageSize, filteredUsers().length) }} {{ 'of' | t }} {{ filteredUsers().length }}</span><div><button class="icon-button" [disabled]="page() === 1" (click)="page.set(page() - 1)" [attr.aria-label]="'Previous page' | t"><app-icon name="chevron-right" class="previous" [size]="16" /></button><span>{{ 'Page' | t }} {{ min(page(), pageCount()) }} {{ 'of' | t }} {{ pageCount() }}</span><button class="icon-button" [disabled]="page() >= pageCount()" (click)="page.set(page() + 1)" [attr.aria-label]="'Next page' | t"><app-icon name="chevron-right" [size]="16" /></button></div></div>
+  }
+</section>
+
+@if (selectedUser(); as user) {
+  <button class="drawer-backdrop" [attr.aria-label]="'Close user details' | t" (click)="selectedId.set(null)"></button>
+  <aside class="details-drawer" role="dialog" aria-modal="true" aria-labelledby="user-details-title">
+    <div class="drawer-header"><span>{{ 'USER DETAILS' | t }}</span><button class="icon-button" [attr.aria-label]="'Close details' | t" (click)="selectedId.set(null)"><app-icon name="close" /></button></div>
+    <div class="profile-summary"><span class="avatar avatar-blue large">{{ userInitials(user) }}</span><h2 id="user-details-title">{{ user.firstName }} {{ user.lastName }}</h2><p>{{ user.email }}</p><span class="active-badge"><i></i> {{ 'Registered user' | t }}</span></div>
+    <div class="detail-section"><h3>{{ 'Account information' | t }}</h3><dl><div><dt><app-icon name="id" [size]="17" /> {{ 'First name' | t }}</dt><dd>{{ user.firstName }}</dd></div><div><dt><app-icon name="id" [size]="17" /> {{ 'Last name' | t }}</dt><dd>{{ user.lastName }}</dd></div><div><dt><app-icon name="users" [size]="17" /> {{ 'User ID' | t }}</dt><dd>#{{ user.id }}</dd></div><div><dt><app-icon name="organizations" [size]="17" /> {{ 'Organization' | t }}</dt><dd>{{ (user.organizationName ?? 'No organization') | t }}</dd></div></dl></div>
+    <div class="detail-section"><h3>{{ 'Contact' | t }}</h3><div class="copy-field"><app-icon name="mail" [size]="18" /><span>{{ user.email }}</span><button class="icon-button" (click)="copyEmail(user.email)" [title]="(copied() ? 'Copied' : 'Copy email') | t"><app-icon [name]="copied() ? 'check' : 'copy'" [size]="16" /></button></div></div>
+  </aside>
+}

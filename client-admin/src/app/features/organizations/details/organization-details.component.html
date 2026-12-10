@@ -1,0 +1,47 @@
+<a class="back-link" routerLink="/organizations"><app-icon name="chevron-right" [size]="15" /> {{ 'Back to organizations' | t }}</a>
+
+@if ((data.loading() && !data.loaded()) || (invitationsLoading() && !data.loaded())) {
+  <div class="details-loading"><span class="skeleton heading"></span><div><span class="skeleton card"></span><span class="skeleton card"></span></div><span class="skeleton panel"></span></div>
+} @else {
+@if (organization(); as organization) {
+  <section class="organization-header">
+    <div class="organization-identity"><span class="org-avatar large" [class]="avatarClass()">{{ organizationInitials(organization) }}</span><div><p class="eyebrow">{{ 'ORGANIZATION WORKSPACE' | t }}</p><h1>{{ organization.name }}</h1><p class="slug">&#64;{{ organization.slug }} <span>•</span> {{ 'Organization #' | t }}{{ organization.id }} <span class="payment-pill" [class.paying]="organization.isPaying"><i></i>{{ (organization.isPaying ? 'Paying' : 'Not paying') | t }}</span></p></div></div>
+    <div class="header-actions"><button class="secondary-button" (click)="togglePaying()" [disabled]="payingLoading()">{{ (organization.isPaying ? 'Mark as not paying' : 'Mark as paying') | t }}</button><button class="secondary-button" (click)="refresh()" [disabled]="data.loading() || invitationsLoading()"><app-icon name="refresh" [size]="16" [class.spinning]="data.loading() || invitationsLoading()" /> {{ 'Refresh data' | t }}</button></div>
+  </section>
+
+  @if (data.error()) { <div class="error-banner" role="alert">{{ data.error() | t }} <button (click)="data.load(true)">{{ 'Try again' | t }}</button></div> }
+  @if (invitationsError()) { <div class="error-banner" role="alert">{{ invitationsError() | t }} <button (click)="loadInvitations(true)">{{ 'Try again' | t }}</button></div> }
+  @if (payingError()) { <div class="error-banner" role="alert">{{ payingError() | t }}</div> }
+
+  <div class="stats-grid">
+    <article class="stat-card"><span class="stat-icon blue"><app-icon name="users" [size]="21" /></span><div><strong>{{ users().length }}</strong><h2>{{ users().length === 1 ? ('Current user' | t) : ('Current users' | t) }}</h2><p>{{ 'Members of this organization' | t }}</p></div></article>
+    <article class="stat-card"><span class="stat-icon amber"><app-icon name="mail" [size]="21" /></span><div><strong>{{ organizationInvitations().length }}</strong><h2>{{ organizationInvitations().length === 1 ? ('Pending invitation' | t) : ('Pending invitations' | t) }}</h2><p>{{ 'Invites waiting to be accepted' | t }}</p></div></article>
+  </div>
+
+  <section class="content-card">
+    <div class="card-heading"><div><h2>{{ 'Current users' | t }}</h2><p>{{ 'People who are members of' | t }} {{ organization.name }}</p></div><span class="count-badge">{{ users().length }}</span></div>
+    @if (users().length) {
+      <div class="table-wrap"><table><thead><tr><th>{{ 'USER' | t }}</th><th>{{ 'EMAIL ADDRESS' | t }}</th><th>{{ 'USER ID' | t }}</th><th><span class="sr-only">{{ 'View' | t }}</span></th></tr></thead><tbody>
+        @for (user of users(); track user.id) {
+          <tr><td><div class="person-cell"><span class="avatar avatar-blue">{{ userInitials(user) }}</span><strong>{{ user.firstName }} {{ user.lastName }}</strong></div></td><td>{{ user.email }}</td><td><span class="id-badge">#{{ user.id }}</span></td><td><a class="icon-button row-action" [routerLink]="['/users']" [queryParams]="{ user: user.id }" [attr.aria-label]="('View' | t) + ' ' + user.firstName + ' ' + user.lastName"><app-icon name="chevron-right" [size]="17" /></a></td></tr>
+        }
+      </tbody></table></div>
+    } @else { <div class="empty-state"><span><app-icon name="users" [size]="24" /></span><h2>{{ 'No current users' | t }}</h2><p>{{ 'This organization doesn’t have any members yet.' | t }}</p></div> }
+  </section>
+
+  <section class="content-card invitations-card">
+    <div class="card-heading"><div><h2>{{ 'Pending invitations' | t }}</h2><p>{{ 'People invited to join' | t }} {{ organization.name }}</p></div><span class="count-badge amber">{{ organizationInvitations().length }}</span></div>
+    @if (invitationsLoading() && !invitations().length) {
+      <div class="inline-loading"><span class="spinner dark"></span> {{ 'Loading invitations…' | t }}</div>
+    } @else if (organizationInvitations().length) {
+      <div class="table-wrap"><table><thead><tr><th>{{ 'INVITEE' | t }}</th><th>{{ 'ROLE' | t }}</th><th>{{ 'STATUS' | t }}</th></tr></thead><tbody>
+        @for (invitation of organizationInvitations(); track invitation.email) {
+          <tr><td><div class="person-cell"><span class="avatar avatar-amber"><app-icon name="mail" [size]="16" /></span><strong>{{ invitation.email }}</strong></div></td><td><span class="id-badge">{{ 'Role #' | t }}{{ invitation.roleId }}</span></td><td><span class="pending-badge"><i></i> {{ 'Pending' | t }}</span></td></tr>
+        }
+      </tbody></table></div>
+    } @else { <div class="empty-state"><span><app-icon name="mail" [size]="24" /></span><h2>{{ 'No pending invitations' | t }}</h2><p>{{ 'New invitations for this organization will appear here.' | t }}</p></div> }
+  </section>
+} @else {
+  <div class="error-state"><app-icon name="organizations" [size]="28" /><h2>{{ 'Organization not found' | t }}</h2><p>{{ 'This organization may have been removed or doesn’t exist.' | t }}</p><a class="primary-button" routerLink="/organizations">{{ 'Back to organizations' | t }}</a></div>
+}
+}

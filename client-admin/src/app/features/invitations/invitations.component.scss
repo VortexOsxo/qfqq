@@ -1,0 +1,44 @@
+@use '../../../styles/variables' as *;
+
+.directory-card { overflow: hidden; border: 1px solid $border; border-radius: 14px; background: #fff; }
+.directory-toolbar { display: flex; align-items: center; gap: 20px; padding: 20px 22px; border-bottom: 1px solid #edf1f6; }
+.search-box { display: flex; align-items: center; width: min(100%, 410px); height: 40px; padding: 0 12px; border: 1px solid $border; border-radius: 9px; color: #94a3b8; background: #fbfcfe; }
+.search-box:focus-within { border-color: #93b4f8; box-shadow: 0 0 0 3px #2563eb0c; background: #fff; }
+.search-box input { min-width: 0; height: 100%; flex: 1; padding: 0 10px; border: 0; outline: 0; color: $text; background: transparent; font-size: 12px; }
+.search-box input::placeholder { color: #94a3b8; }
+.search-box .icon-button { width: 25px; height: 25px; }
+.toolbar-right { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+select { height: 38px; padding: 0 30px 0 11px; border: 1px solid $border; border-radius: 8px; outline: none; color: $text; background: #fff; font-size: 11px; cursor: pointer; }
+select:focus { border-color: $primary; }
+.results-meta { display: flex; align-items: center; gap: 16px; padding: 13px 24px; color: #94a3b8; background: #fbfcfe; font-size: 10px; }
+.results-meta strong { color: $text; font-weight: 600; }
+.results-meta span + span { padding-left: 16px; border-left: 1px solid $border; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; text-align: left; }
+th { height: 43px; padding: 0 24px; border-bottom: 1px solid #edf1f6; color: #94a3b8; font-size: 9px; font-weight: 650; letter-spacing: .8px; }
+th:last-child { width: 55px; }
+td { height: 69px; padding: 9px 24px; border-bottom: 1px solid #f0f3f7; color: $muted; font-size: 11px; }
+tbody tr:not(.loading-row) { transition: background .15s; }
+tbody tr:not(.loading-row):hover { background: #f8faff; }
+tbody tr:last-child td { border-bottom: 0; }
+.invitee-cell { display: flex; align-items: center; gap: 12px; }
+.avatar { display: grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; border-radius: 10px; color: #2563eb; background: #eaf2ff; font-size: 10px; font-weight: 650; }
+.invitee-cell strong, .invitee-cell small { display: block; }
+.invitee-cell strong { color: $text; font-size: 12px; font-weight: 550; }
+.invitee-cell small { margin-top: 5px; color: #94a3b8; font-size: 9px; }
+.organization-name { display: inline-flex; align-items: center; gap: 7px; color: #526077; }
+.organization-name app-icon { color: #94a3b8; }
+.role-badge { display: inline-block; padding: 4px 7px; border-radius: 5px; color: #64748b; background: #f1f5f9; font-size: 10px; }
+.pending-badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border-radius: 20px; color: #a16207; background: #fefce8; font-size: 9px; font-weight: 600; }
+.pending-badge i { width: 5px; height: 5px; border-radius: 50%; background: #eab308; }
+.row-action { width: 30px; height: 30px; color: #94a3b8; }
+tr:hover .row-action { color: $primary; background: #eaf2ff; }
+.skeleton.text { display: block; width: 140px; height: 11px; }
+.skeleton.short { display: block; width: 45px; height: 10px; }
+.pagination { display: flex; align-items: center; justify-content: space-between; min-height: 59px; padding: 10px 24px; border-top: 1px solid #edf1f6; color: #94a3b8; font-size: 10px; }
+.pagination > div { display: flex; align-items: center; gap: 13px; }
+.pagination .icon-button { width: 30px; height: 30px; border: 1px solid $border; border-radius: 7px; }
+.previous { transform: rotate(180deg); }
+@media (max-width: 800px) { .directory-toolbar { align-items: stretch; flex-direction: column; gap: 12px; } .search-box { width: 100%; } .toolbar-right { justify-content: flex-end; margin-left: 0; } th, td { padding-right: 16px; padding-left: 16px; } }
+@media (max-width: 650px) { th:nth-child(3), td:nth-child(3), th:nth-child(4), td:nth-child(4) { display: none; } }
+@media (max-width: 480px) { .page-heading .secondary-button { width: 38px; padding: 0; font-size: 0; } th:nth-child(2), td:nth-child(2) { display: none; } .results-meta span + span { display: none; } .pagination { align-items: flex-start; flex-direction: column; gap: 10px; } .pagination > div { align-self: flex-end; } }

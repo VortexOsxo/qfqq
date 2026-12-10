@@ -1,0 +1,43 @@
+<section class="page-heading">
+  <div><p class="eyebrow">{{ 'WORKSPACE ACCESS' | t }}</p><h1>{{ 'Invitations' | t }}</h1><p>{{ 'Review pending invitations across all organizations.' | t }}</p></div>
+  <button class="secondary-button" (click)="load(true)" [disabled]="loading()"><app-icon name="refresh" [size]="16" [class.spinning]="loading()" /> {{ 'Refresh data' | t }}</button>
+</section>
+
+@if (error()) { <div class="error-banner" role="alert">{{ error() | t }} <button (click)="load(true)">{{ 'Try again' | t }}</button></div> }
+
+<section class="directory-card">
+  <div class="directory-toolbar">
+    <div class="search-box"><app-icon name="search" [size]="18" /><input #searchInput type="search" [placeholder]="'Search by email, organization or role…' | t" [value]="search()" (input)="updateSearch(searchInput.value)" [attr.aria-label]="'Search invitations' | t" />@if (search()) { <button class="icon-button" [attr.aria-label]="'Clear search' | t" (click)="updateSearch(''); searchInput.value = ''"><app-icon name="close" [size]="15" /></button> }</div>
+    <div class="toolbar-right">
+      <select [attr.aria-label]="'Filter invitations by organization' | t" [value]="organization()" (change)="organization.set($any($event.target).value); page.set(1)"><option value="all">{{ 'All organizations' | t }}</option>@for (organization of data.organizations(); track organization.id) { <option [value]="organization.id">{{ organization.name }}</option> }</select>
+      <select [attr.aria-label]="'Sort invitations' | t" [value]="sort()" (change)="sort.set($any($event.target).value); page.set(1)"><option value="email">{{ 'Email (A–Z)' | t }}</option><option value="organization">{{ 'Organization (A–Z)' | t }}</option><option value="role">{{ 'Role ID' | t }}</option></select>
+    </div>
+  </div>
+  <div class="results-meta"><span>@if (!loading() || loaded()) { <strong>{{ filteredInvitations().length }}</strong> {{ (filteredInvitations().length === 1 ? 'pending invitation' : 'pending invitations') | t }} } @else { {{ 'Loading invitations…' | t }} }</span>@if (search()) { <span>{{ 'Results for' | t }} “{{ search() }}”</span> }</div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>{{ 'INVITEE' | t }}</th><th>{{ 'ORGANIZATION' | t }}</th><th>{{ 'ROLE' | t }}</th><th>{{ 'STATUS' | t }}</th><th><span class="sr-only">{{ 'Actions' | t }}</span></th></tr></thead>
+      <tbody>
+        @if (loading() && !loaded()) {
+          @for (row of [1,2,3,4,5,6]; track row) { <tr class="loading-row"><td><div class="invitee-cell"><span class="skeleton avatar"></span><span class="skeleton text"></span></div></td><td><span class="skeleton text"></span></td><td><span class="skeleton short"></span></td><td><span class="skeleton short"></span></td><td></td></tr> }
+        } @else {
+          @for (invitation of visibleInvitations(); track invitation.orgId + '-' + invitation.email) {
+            <tr>
+              <td><div class="invitee-cell"><span class="avatar">{{ emailInitials(invitation.email) }}</span><span><strong>{{ invitation.email }}</strong><small>{{ 'Invited by email' | t }}</small></span></div></td>
+              <td><span class="organization-name"><app-icon name="organizations" [size]="15" />{{ organizationName(invitation) }}</span></td>
+              <td><span class="role-badge">{{ 'Role #' | t }}{{ invitation.roleId }}</span></td>
+              <td><span class="pending-badge"><i></i> {{ 'Pending' | t }}</span></td>
+              <td><button class="icon-button row-action" [attr.aria-label]="('Copy' | t) + ' ' + invitation.email" [title]="(copiedEmail() === invitation.email ? 'Copied' : 'Copy email') | t" (click)="copyEmail(invitation.email)"><app-icon [name]="copiedEmail() === invitation.email ? 'check' : 'copy'" [size]="16" /></button></td>
+            </tr>
+          } @empty {
+            <tr><td colspan="5"><div class="empty-state"><span><app-icon name="mail" [size]="25" /></span><h2>{{ (search() || organization() !== 'all' ? 'No matching invitations' : 'No pending invitations') | t }}</h2><p>{{ (search() || organization() !== 'all' ? 'Try a different search or organization filter.' : 'New organization invitations will appear here.') | t }}</p>@if (search() || organization() !== 'all') { <button class="secondary-button" (click)="clearFilters(); searchInput.value = ''">{{ 'Clear filters' | t }}</button> }</div></td></tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+  @if (filteredInvitations().length > pageSize) {
+    <div class="pagination"><span>{{ 'Showing' | t }} {{ (page() - 1) * pageSize + 1 }}–{{ min(page() * pageSize, filteredInvitations().length) }} {{ 'of' | t }} {{ filteredInvitations().length }}</span><div><button class="icon-button" [disabled]="page() === 1" (click)="page.set(page() - 1)" [attr.aria-label]="'Previous page' | t"><app-icon name="chevron-right" class="previous" [size]="16" /></button><span>{{ 'Page' | t }} {{ min(page(), pageCount()) }} {{ 'of' | t }} {{ pageCount() }}</span><button class="icon-button" [disabled]="page() >= pageCount()" (click)="page.set(page() + 1)" [attr.aria-label]="'Next page' | t"><app-icon name="chevron-right" [size]="16" /></button></div></div>
+  }
+</section>

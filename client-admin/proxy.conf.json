@@ -1,0 +1,22 @@
+{
+  "/auth/admin-login": {
+    "target": "http://localhost:5000",
+    "secure": false
+  },
+  "/users/": {
+    "target": "http://localhost:5000",
+    "secure": false
+  },
+  "/organizations/all": {
+    "target": "http://localhost:5000",
+    "secure": false
+  },
+  "/organizations/*/paying": {
+    "target": "http://localhost:5000",
+    "secure": false
+  },
+  "/organizations/invitations/all": {
+    "target": "http://localhost:5000",
+    "secure": false
+  }
+}
