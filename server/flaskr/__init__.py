@@ -34,6 +34,9 @@ def create_app(config_name='development'):
         require_email_verification = require_email_verification.lower() != 'false'
         app.config["REQUIRE_EMAIL_VERIFICATION"] = require_email_verification
 
+    app.config["ADMIN_PASSWORD"] = os.environ.get("ADMIN_PASSWORD", "")
+    assert app.config["ADMIN_PASSWORD"] != "", "Must have an admin password"
+
     register_blueprints(app)
     app.before_request(get_api_version)
     app.before_request(get_language)

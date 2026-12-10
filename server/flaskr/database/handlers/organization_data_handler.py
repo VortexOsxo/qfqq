@@ -54,6 +54,17 @@ class OrganizationDataHandler:
         return orgs[0] if orgs else None
 
     @classmethod
+    def get_orgs(cls):
+        query = f"SELECT id, slug, name from public.organizations;"
+        orgs = read_query(query)
+        return orgs
+
+    @classmethod
+    def get_is_paying(cls, orgId):
+        result = read_query("SELECT isPaying FROM public.organizations WHERE id = %s;", (orgId,))
+        return result[0][0] if result else None
+
+    @classmethod
     def set_is_paying(cls, orgId, isPaying):
         query = f"UPDATE public.organizations SET isPaying = %s WHERE id = %s;"
         params = (isPaying, orgId)
@@ -101,6 +112,12 @@ class OrganizationDataHandler:
             cur.execute(query, params)
             result = cur.fetchone()
         return result[0] if result else None
+
+    @classmethod
+    def get_all_invites(cls):
+        query = "SELECT orgId, email, roleId FROM public.invitations i;"
+        results = read_query(query)
+        return [Invitation(*result) for result in results]
 
     @classmethod
     def get_invites(cls, orgId):

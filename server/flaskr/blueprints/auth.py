@@ -1,13 +1,13 @@
 from flask import Blueprint, jsonify, g, request, current_app, render_template
 
 from werkzeug.security import check_password_hash, generate_password_hash
-import jwt
 
+from flaskr.blueprints.before_request import on_exception
 from flaskr.database import UserDataHandler, OrganizationDataHandler
 from flaskr.services.account_service import AccountService
 from flaskr.services.inputs import input_middleware, SignupBuilder, LoginBuilder, LambdaBuilder, StringValidator, EmailValidator, PasswordValidator
 from flaskr.errors import InputError
-from flaskr.utils import create_auth_response, create_tokens
+from flaskr.utils import create_auth_response, create_tokens, create_admin_token, decode_token
 from flaskr.database.tenant_context import set_tenant
 from flaskr.translations import ACCOUNT_DELETION_COPY
 
@@ -73,6 +73,17 @@ def login(email, password):
     )
 
 
+@auth_bp.route("/admin-login", methods=(["POST"]))
+@input_middleware(LambdaBuilder(("password", StringValidator())))
+def admin_login(password):
+    if (
+        password != current_app.config["ADMIN_PASSWORD"]
+        or request.remote_addr not in ("64.228.49.189", "127.0.0.1")
+    ):
+        return "", 401
+
+    return jsonify({"token": create_admin_token()}), 200
+
 account_bp = Blueprint("account", __name__, url_prefix="/account")
 
 def _account_with_valid_credentials(email, password):
@@ -104,14 +115,12 @@ def account_deletion_form():
 
 
 @auth_bp.post("/refresh")
+@on_exception(statusCode=401)
 def refresh():
     if "Refresh" in request.headers:
         token = request.headers.get("Refresh", "")
 
-    try:
-        data = jwt.decode(token, current_app.config["SECRET_KEY"], algorithms=["HS256"])
-    except Exception:
-        return "", 401
+    data = decode_token(token)
     
     userId = data.get("user_id")
     if userId is None:

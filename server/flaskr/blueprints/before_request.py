@@ -1,5 +1,4 @@
-from flask import request, jsonify, g, current_app
-import jwt
+from flask import request, jsonify, g
 
 from functools import wraps
 from enum import IntEnum
@@ -7,12 +6,14 @@ from enum import IntEnum
 from flaskr.errors import AuthError
 from flaskr.database import UserDataHandler, OrganizationDataHandler
 from flaskr.database.tenant_context import set_tenant
+from flaskr.utils import token as token_util
 
 class AuthRequirement(IntEnum):
     Optional = 0
     LoggedIn = 1
     HasOrg = 2
     HasOrgWithAccess = 3
+    Admin = 4
 
 def get_authorization():
     token = None
@@ -28,7 +29,7 @@ def get_authorization():
         return None, None
 
     try:
-        data = jwt.decode(token, current_app.config["SECRET_KEY"], algorithms=["HS256"])
+        data = token_util.decode_token(token)
     except Exception:
         return None, None
 
@@ -40,6 +41,11 @@ def check_auth(authRequirement: AuthRequirement):
             return
 
         userId, orgId = get_authorization()
+
+        if authRequirement == 4:
+            if userId != "admin":
+                return jsonify({"auth": AuthError.mustBeLoggedIn}), 401
+            return None
 
         if authRequirement >= 1 and (userId is None or UserDataHandler.get_user_by_id(userId) is None):
             return jsonify({"auth": AuthError.mustBeLoggedIn}), 401
@@ -56,6 +62,7 @@ def check_auth(authRequirement: AuthRequirement):
 
 login_required = check_auth(AuthRequirement.HasOrgWithAccess)
 login_optional = check_auth(AuthRequirement.Optional)
+admin_required = check_auth(AuthRequirement.Admin)
 
 def check_auth_decorator(authRequirement: AuthRequirement):
     def middleware(func):

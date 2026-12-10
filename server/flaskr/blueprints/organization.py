@@ -1,7 +1,7 @@
 from flask import Blueprint, jsonify, g
 
 from flaskr.errors.input_error import InputError
-from flaskr.services.inputs import input_middleware, LambdaBuilder, RoleIdValidator, StringValidator,EmailValidator
+from flaskr.services.inputs import input_middleware, LambdaBuilder, RoleIdValidator, StringValidator,EmailValidator, BooleanValidator
 from flaskr.database import OrganizationDataHandler, UserDataHandler
 from flaskr.utils import create_auth_response, create_tokens 
 from flaskr.blueprints.before_request import check_auth_decorator, AuthRequirement
@@ -43,6 +43,31 @@ def get_organization():
     org = OrganizationDataHandler.get_org(g.org_id)
     return jsonify({'orgName': org[2]}), 200
 
+
+@organizations_bp.get("/all")
+@check_auth_decorator(AuthRequirement.Admin)
+def get_organizations():
+    return jsonify(OrganizationDataHandler.get_orgs()), 200
+
+@organizations_bp.get("/<int:orgId>/paying")
+@check_auth_decorator(AuthRequirement.Admin)
+def get_organization_paying_status(orgId: int):
+    is_paying = OrganizationDataHandler.get_is_paying(orgId)
+    if is_paying is None:
+        return "", 404
+    return jsonify({"isPaying": is_paying}), 200
+
+@organizations_bp.patch("/<int:orgId>/paying")
+@check_auth_decorator(AuthRequirement.Admin)
+@input_middleware(LambdaBuilder(("isPaying", BooleanValidator())))
+def update_organization_paying_status(orgId: int, isPaying: bool):
+    OrganizationDataHandler.set_is_paying(orgId, isPaying)
+    return "", 204
+
+@organizations_bp.get("/invitations/all")
+@check_auth_decorator(AuthRequirement.Admin)
+def get_all_invitations():
+    return jsonify(OrganizationDataHandler.get_all_invites()), 200
 
 @organizations_bp.get("/status")
 @check_auth_decorator(AuthRequirement.HasOrg)
