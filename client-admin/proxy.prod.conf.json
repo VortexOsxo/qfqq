@@ -1,0 +1,27 @@
+{
+  "/auth/admin-login": {
+    "target": "https://quifaitquoiquand.com",
+    "secure": true,
+    "changeOrigin": true
+  },
+  "/users/": {
+    "target": "https://quifaitquoiquand.com",
+    "secure": true,
+    "changeOrigin": true
+  },
+  "/organizations/all": {
+    "target": "https://quifaitquoiquand.com",
+    "secure": true,
+    "changeOrigin": true
+  },
+  "/organizations/*/paying": {
+    "target": "https://quifaitquoiquand.com",
+    "secure": true,
+    "changeOrigin": true
+  },
+  "/organizations/invitations/all": {
+    "target": "https://quifaitquoiquand.com",
+    "secure": true,
+    "changeOrigin": true
+  }
+}

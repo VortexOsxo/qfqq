@@ -1,7 +1,7 @@
 name: qfqq
 description: "A new Flutter project."
 publish_to: 'none'
-version: 1.0.1+1
+version: 1.1.1+1
 
 environment:
   sdk: ^3.7.0
@@ -56,7 +56,7 @@ msix_config:
   display_name: QuiFaitQuoiQuand
   publisher_display_name: QuiFaitQuoiQuand
   identity_name: QuiFaitQuoiQuand.QuiFaitQuoiQuand
-  msix_version: 0.0.2.0
+  msix_version: 1.1.0.0
   logo_path: assets/logo.png
   capabilities: internetClient
   publisher: CN=8D6BB0FA-AAEE-4D03-BDDF-85D891574C0A
