@@ -76,10 +76,7 @@ def login(email, password):
 @auth_bp.route("/admin-login", methods=(["POST"]))
 @input_middleware(LambdaBuilder(("password", StringValidator())))
 def admin_login(password):
-    if (
-        password != current_app.config["ADMIN_PASSWORD"]
-        or request.remote_addr not in ("64.228.49.189", "127.0.0.1")
-    ):
+    if password != current_app.config["ADMIN_PASSWORD"]:
         return "", 401
 
     return jsonify({"token": create_admin_token()}), 200
