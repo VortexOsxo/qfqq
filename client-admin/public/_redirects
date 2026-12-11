@@ -1,0 +1,7 @@
+/auth/admin-login                  https://quifaitquoiquand.com/auth/admin-login                  200
+/users/all                         https://quifaitquoiquand.com/users/all                         200
+/users/:id/orgs                    https://quifaitquoiquand.com/users/:id/orgs                    200
+/organizations/all                 https://quifaitquoiquand.com/organizations/all                 200
+/organizations/invitations/all     https://quifaitquoiquand.com/organizations/invitations/all     200
+/organizations/:id/paying          https://quifaitquoiquand.com/organizations/:id/paying          200
+/*                                 /index.html                                                    200

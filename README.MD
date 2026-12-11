@@ -159,6 +159,19 @@ Run these commands from the qfqq/server folder
 Commande pour run le client:
 `flutter run -d windows --dart-define-from-file=env/dev.json`
 
+## Deploy admin client
+
+Create a Netlify site and add the GitHub Actions repository secrets
+`NETLIFY_AUTH_TOKEN` (a Netlify personal access token with access to the site)
+and `NETLIFY_SITE_ID` (the site's ID). In GitHub, open **Actions → Deploy admin
+to Netlify → Run workflow** and select the branch to deploy. This publishes
+the production build directly to the live site.
+
+The admin client's Netlify redirects proxy its API requests to
+`https://quifaitquoiquand.com` and serve the app for client-side routes.
+If the Netlify site is connected to Git, disable automatic production deploys
+in Netlify if deployments should occur only through this workflow.
+
 ## Build iOS
 
 ### Building locally

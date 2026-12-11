@@ -1,4 +1,4 @@
-name: iOS TestFlight
+name: iOS Release
 
 on:
   workflow_dispatch:
