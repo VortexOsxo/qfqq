@@ -5,7 +5,7 @@
 } @else {
 @if (organization(); as organization) {
   <section class="organization-header">
-    <div class="organization-identity"><span class="org-avatar large" [class]="avatarClass()">{{ organizationInitials(organization) }}</span><div><p class="eyebrow">{{ 'ORGANIZATION WORKSPACE' | t }}</p><h1>{{ organization.name }}</h1><p class="slug">&#64;{{ organization.slug }} <span>•</span> {{ 'Organization #' | t }}{{ organization.id }} <span class="payment-pill" [class.paying]="organization.isPaying"><i></i>{{ (organization.isPaying ? 'Paying' : 'Not paying') | t }}</span></p></div></div>
+    <div class="organization-identity"><span class="org-avatar large" [class]="avatarClass()">{{ organizationInitials(organization) }}</span><div><p class="eyebrow">{{ 'ORGANIZATION WORKSPACE' | t }}</p><h1>{{ organization.name }}</h1><p class="slug">&#64;{{ organization.slug }} <span>•</span> {{ 'Organization #' | t }}{{ organization.id }} <span class="payment-pill" [class.paying]="organization.accessStatus === 'paidAccess'" [class.expired]="organization.accessStatus === 'noAccess'"><i></i>{{ organizationStatusLabel(organization) | t }}</span></p></div></div>
     <div class="header-actions"><button class="secondary-button" (click)="togglePaying()" [disabled]="payingLoading()">{{ (organization.isPaying ? 'Mark as not paying' : 'Mark as paying') | t }}</button><button class="secondary-button" (click)="refresh()" [disabled]="data.loading() || invitationsLoading()"><app-icon name="refresh" [size]="16" [class.spinning]="data.loading() || invitationsLoading()" /> {{ 'Refresh data' | t }}</button></div>
   </section>
 

@@ -2,7 +2,7 @@ import { Component, computed, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AdminApiService } from '../../../core/services/admin-api.service';
 import { AdminDataService } from '../../../core/services/admin-data.service';
-import { organizationInitials, userInitials, OrganizationInvitation } from '../../../core/models/admin.models';
+import { organizationInitials, organizationStatusLabel, userInitials, OrganizationInvitation } from '../../../core/models/admin.models';
 import { IconComponent } from '../../../shared/icon/icon.component';
 import { TranslatePipe } from '../../../shared/translate.pipe';
 
@@ -14,6 +14,7 @@ import { TranslatePipe } from '../../../shared/translate.pipe';
 })
 export class OrganizationDetailsComponent {
   readonly organizationInitials = organizationInitials;
+  readonly organizationStatusLabel = organizationStatusLabel;
   readonly userInitials = userInitials;
   readonly organizationId: number;
   readonly invitations = signal<OrganizationInvitation[]>([]);
@@ -69,9 +70,9 @@ export class OrganizationDetailsComponent {
     this.payingLoading.set(true);
     this.payingError.set('');
     this.api.updateOrganizationPayingStatus(this.organizationId, isPaying).subscribe({
-      next: () => {
+      next: ({ accessStatus }) => {
         this.data.organizations.update((organizations) => organizations.map((item) =>
-          item.id === this.organizationId ? { ...item, isPaying } : item,
+          item.id === this.organizationId ? { ...item, isPaying, accessStatus } : item,
         ));
         this.payingLoading.set(false);
       },

@@ -7,11 +7,20 @@ export interface User {
   organizationName?: string | null;
 }
 
+export type OrganizationAccessStatus = 'paidAccess' | 'freeTrialAccess' | 'noAccess';
+
 export interface Organization {
   id: number;
   slug: string;
   name: string;
   isPaying?: boolean;
+  accessStatus?: OrganizationAccessStatus;
+}
+
+export function organizationStatusLabel(organization: Organization): string {
+  if (organization.accessStatus === 'paidAccess') return 'Paying';
+  if (organization.accessStatus === 'noAccess') return 'Free trial expired';
+  return 'Free trial';
 }
 
 export interface OrganizationInvitation {

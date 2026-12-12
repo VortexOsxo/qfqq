@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { map, Observable } from 'rxjs';
-import { Organization, OrganizationInvitation, User } from '../models/admin.models';
+import { Organization, OrganizationAccessStatus, OrganizationInvitation, User } from '../models/admin.models';
 
 @Injectable({ providedIn: 'root' })
 export class AdminApiService {
@@ -15,12 +15,12 @@ export class AdminApiService {
     return this.http.get<Organization[]>(`/users/${userId}/orgs`);
   }
 
-  getOrganizationPayingStatus(organizationId: number): Observable<{ isPaying: boolean }> {
-    return this.http.get<{ isPaying: boolean }>(`/organizations/${organizationId}/paying`);
+  getOrganizationPayingStatus(organizationId: number): Observable<{ accessStatus: OrganizationAccessStatus }> {
+    return this.http.get<{ accessStatus: OrganizationAccessStatus }>(`/organizations/${organizationId}/paying`);
   }
 
-  updateOrganizationPayingStatus(organizationId: number, isPaying: boolean): Observable<void> {
-    return this.http.patch<void>(`/organizations/${organizationId}/paying`, { isPaying });
+  updateOrganizationPayingStatus(organizationId: number, isPaying: boolean): Observable<{ accessStatus: OrganizationAccessStatus }> {
+    return this.http.patch<{ accessStatus: OrganizationAccessStatus }>(`/organizations/${organizationId}/paying`, { isPaying });
   }
 
   getInvitations(): Observable<OrganizationInvitation[]> {

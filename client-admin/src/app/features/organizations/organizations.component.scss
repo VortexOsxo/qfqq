@@ -1,15 +1,15 @@
 @use '../../../styles/variables' as *;
 
-.directory-controls { display: flex; align-items: center; gap: 24px; margin-bottom: 24px; padding: 17px 20px; border: 1px solid $border; border-radius: 12px; background: #fff; }
-.search-box { display: flex; align-items: center; width: min(100%, 410px); height: 40px; padding: 0 12px; border: 1px solid $border; border-radius: 9px; color: #94a3b8; background: #fbfcfe; transition: border-color .2s, box-shadow .2s; }
+.directory-controls { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; padding: 10px 12px; border: 1px solid $border; border-radius: 12px; background: #fff; }
+.search-box { display: flex; align-items: center; min-width: 0; height: 36px; flex: 1 1 240px; padding: 0 10px; border: 1px solid $border; border-radius: 8px; color: #94a3b8; background: #fbfcfe; transition: border-color .2s, box-shadow .2s; }
 .search-box:focus-within { border-color: #93b4f8; box-shadow: 0 0 0 3px #2563eb0c; background: #fff; }
 .search-box input { min-width: 0; height: 100%; flex: 1; padding: 0 10px; border: 0; outline: 0; color: $text; background: transparent; font-size: 12px; }
 .search-box input::placeholder { color: #94a3b8; }
 .search-box .icon-button { width: 25px; height: 25px; }
-.controls-right { display: flex; align-items: center; gap: 22px; margin-left: auto; }
-.organization-count { color: #94a3b8; font-size: 11px; }
+.controls-right { display: flex; align-items: center; flex: 0 0 auto; gap: 8px; margin-left: auto; }
+.organization-count { color: #94a3b8; font-size: 10px; white-space: nowrap; }
 .organization-count strong { color: $text; font-weight: 600; }
-select { height: 38px; padding: 0 30px 0 11px; border: 1px solid $border; border-radius: 8px; outline: none; color: $text; background: #fff; font-size: 11px; cursor: pointer; }
+select { height: 34px; padding: 0 26px 0 9px; border: 1px solid $border; border-radius: 7px; outline: none; color: $text; background: #fff; font-size: 10px; cursor: pointer; }
 select:focus { border-color: $primary; }
 .organization-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 .organization-card { position: relative; min-width: 0; padding: 22px; border: 1px solid $border; border-radius: 14px; outline: none; background: #fff; cursor: pointer; transition: transform .18s, border-color .18s, box-shadow .18s; }
@@ -30,6 +30,8 @@ select:focus { border-color: $primary; }
 .card-footer i { width: 5px; height: 5px; border-radius: 50%; background: #94a3b8; }
 .card-footer .payment-status.paying { color: #15803d; }
 .card-footer .payment-status.paying i { background: #22c55e; }
+.card-footer .payment-status.expired { color: #b91c1c; }
+.card-footer .payment-status.expired i { background: #ef4444; }
 .card-footer > span:last-child { display: flex; align-items: center; color: $primary; font-size: 9px; font-weight: 550; }
 .skeleton-card { cursor: default; }
 .skeleton-card .avatar { width: 46px; height: 46px; }
@@ -64,5 +66,5 @@ dd { overflow: hidden; margin: 0; color: $text; font-size: 11px; font-weight: 55
 .drawer-note { display: flex; align-items: flex-start; gap: 10px; margin-top: 25px; padding: 14px; border-radius: 9px; color: $primary; background: $primary-soft; }
 .drawer-note p { margin: 0; color: #52677f; font-size: 10px; line-height: 1.6; }
 @media (max-width: 1200px) { .organization-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 700px) { .directory-controls { align-items: stretch; flex-direction: column; gap: 12px; } .search-box { width: 100%; } .controls-right { justify-content: space-between; margin-left: 0; } }
+@media (max-width: 700px) { .directory-controls { align-items: stretch; flex-direction: column; gap: 10px; } .search-box { width: 100%; } .controls-right { width: 100%; justify-content: space-between; margin-left: 0; } }
 @media (max-width: 580px) { .organization-grid { grid-template-columns: 1fr; gap: 14px; } .page-heading .secondary-button { width: 38px; padding: 0; font-size: 0; } .pagination { align-items: flex-start; flex-direction: column; gap: 10px; } .pagination > div { align-self: flex-end; } }

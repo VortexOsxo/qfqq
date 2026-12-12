@@ -29,12 +29,13 @@ export class AdminDataService {
           : of([] as Organization[][]),
         payingStatuses: organizations.length
           ? forkJoin(organizations.map((organization) => this.api.getOrganizationPayingStatus(organization.id)))
-          : of([] as { isPaying: boolean }[]),
+          : of([] as { accessStatus: Organization['accessStatus'] }[]),
       }).pipe(
         map(({ userOrganizations, payingStatuses }) => ({
           organizations: organizations.map((organization, index) => ({
             ...organization,
-            isPaying: payingStatuses[index].isPaying,
+            isPaying: payingStatuses[index].accessStatus === 'paidAccess',
+            accessStatus: payingStatuses[index].accessStatus,
           })),
           users: users.map((user, index) => ({
             ...user,

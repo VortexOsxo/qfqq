@@ -2,7 +2,7 @@ import { Component, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AdminDataService } from '../../core/services/admin-data.service';
-import { organizationInitials } from '../../core/models/admin.models';
+import { OrganizationAccessStatus, organizationInitials, organizationStatusLabel } from '../../core/models/admin.models';
 import { IconComponent } from '../../shared/icon/icon.component';
 import { TranslatePipe } from '../../shared/translate.pipe';
 
@@ -14,15 +14,20 @@ import { TranslatePipe } from '../../shared/translate.pipe';
 })
 export class OrganizationsComponent {
   readonly organizationInitials = organizationInitials;
+  readonly organizationStatusLabel = organizationStatusLabel;
   readonly min = Math.min;
   readonly search = signal('');
+  readonly accessStatus = signal<'all' | OrganizationAccessStatus>('all');
   readonly sort = signal('name-asc');
   readonly page = signal(1);
   readonly pageSize = 9;
 
+  readonly hasFilters = computed(() => this.search().trim() !== '' || this.accessStatus() !== 'all');
   readonly filteredOrganizations = computed(() => {
     const query = this.search().trim().toLowerCase();
+    const accessStatus = this.accessStatus();
     const organizations = this.data.organizations().filter((organization) =>
+      (accessStatus === 'all' || organization.accessStatus === accessStatus) &&
       `${organization.name} ${organization.slug} ${organization.id}`.toLowerCase().includes(query),
     );
     return organizations.sort((a, b) => {
@@ -48,6 +53,17 @@ export class OrganizationsComponent {
   updateSearch(value: string): void {
     this.search.set(value);
     this.page.set(1);
+  }
+
+  updateAccessStatus(value: 'all' | OrganizationAccessStatus): void {
+    this.accessStatus.set(value);
+    this.page.set(1);
+  }
+
+  clearFilters(searchInput: HTMLInputElement): void {
+    this.updateSearch('');
+    this.accessStatus.set('all');
+    searchInput.value = '';
   }
 
   openOrganization(id: number): void {

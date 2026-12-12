@@ -55,14 +55,16 @@ def get_organization_paying_status(orgId: int):
     is_paying = OrganizationDataHandler.get_is_paying(orgId)
     if is_paying is None:
         return "", 404
-    return jsonify({"isPaying": is_paying}), 200
+    access_status = OrganizationDataHandler.get_access_status(orgId)
+    return jsonify({"accessStatus": access_status}), 200
 
 @organizations_bp.patch("/<int:orgId>/paying")
 @check_auth_decorator(AuthRequirement.Admin)
 @input_middleware(LambdaBuilder(("isPaying", BooleanValidator())))
 def update_organization_paying_status(orgId: int, isPaying: bool):
     OrganizationDataHandler.set_is_paying(orgId, isPaying)
-    return "", 204
+    access_status = OrganizationDataHandler.get_access_status(orgId)
+    return jsonify({"accessStatus": access_status}), 200
 
 @organizations_bp.get("/invitations/all")
 @check_auth_decorator(AuthRequirement.Admin)

@@ -91,6 +91,36 @@ def test_get_organization_status_returns_no_access_for_unknown_organization(clie
     assert response.json == {"status": "noAccess", "trialEndsAt": None}
 
 
+def test_admin_paying_status_includes_expired_access_status(client):
+    write_query(
+        "UPDATE public.organizations SET createdAt = NOW() - INTERVAL '31 days' "
+        "WHERE id = %s;",
+        (1,),
+    )
+
+    response = client.get("/organizations/1/paying", headers=get_auth_headers(client, user_id="admin"))
+
+    assert response.status_code == 200
+    assert response.json == {"accessStatus": "noAccess"}
+
+
+def test_admin_update_paying_status_returns_recalculated_access_status(client):
+    write_query(
+        "UPDATE public.organizations SET createdAt = NOW() - INTERVAL '31 days' "
+        "WHERE id = %s;",
+        (1,),
+    )
+    headers = get_auth_headers(client, user_id="admin")
+
+    paying_response = client.patch("/organizations/1/paying", headers=headers, json={"isPaying": True})
+    expired_response = client.patch("/organizations/1/paying", headers=headers, json={"isPaying": False})
+
+    assert paying_response.status_code == 200
+    assert paying_response.json == {"accessStatus": "paidAccess"}
+    assert expired_response.status_code == 200
+    assert expired_response.json == {"accessStatus": "noAccess"}
+
+
 def test_invite_with_invalid_role_id(client):
     headers = get_auth_headers(client)
 
