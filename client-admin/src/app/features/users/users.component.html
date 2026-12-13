@@ -21,7 +21,7 @@
         } @else {
           @for (user of visibleUsers(); track user.id) {
             <tr tabindex="0" (click)="openUser(user.id)" (keydown.enter)="openUser(user.id)">
-              <td><div class="user-cell"><span class="avatar avatar-blue">{{ userInitials(user) }}</span><span><strong>{{ user.firstName }} {{ user.lastName }}</strong><small>{{ (user.organizationName ?? 'No organization') | t }}</small></span></div></td>
+              <td><div class="user-cell"><span class="avatar avatar-blue">{{ userInitials(user) }}</span><span><strong>{{ user.firstName }} {{ user.lastName }}</strong><small>{{ (user.organizationId === undefined ? 'Unknown organization' : (user.organizationName ?? 'No organization')) | t }}</small></span></div></td>
               <td><span class="email-cell">{{ user.email }}</span></td><td><span class="id-badge">#{{ user.id }}</span></td><td><button class="icon-button row-action" [attr.aria-label]="('View' | t) + ' ' + user.firstName + ' ' + user.lastName" (click)="openUser(user.id); $event.stopPropagation()"><app-icon name="chevron-right" [size]="17" /></button></td>
             </tr>
           } @empty {
@@ -37,11 +37,29 @@
 </section>
 
 @if (selectedUser(); as user) {
-  <button class="drawer-backdrop" [attr.aria-label]="'Close user details' | t" (click)="selectedId.set(null)"></button>
+  <button class="drawer-backdrop" [attr.aria-label]="'Close user details' | t" [disabled]="deleting()" (click)="selectedId.set(null)"></button>
   <aside class="details-drawer" role="dialog" aria-modal="true" aria-labelledby="user-details-title">
-    <div class="drawer-header"><span>{{ 'USER DETAILS' | t }}</span><button class="icon-button" [attr.aria-label]="'Close details' | t" (click)="selectedId.set(null)"><app-icon name="close" /></button></div>
+    <div class="drawer-header"><span>{{ 'USER DETAILS' | t }}</span><button class="icon-button" [attr.aria-label]="'Close details' | t" [disabled]="deleting()" (click)="selectedId.set(null)"><app-icon name="close" /></button></div>
     <div class="profile-summary"><span class="avatar avatar-blue large">{{ userInitials(user) }}</span><h2 id="user-details-title">{{ user.firstName }} {{ user.lastName }}</h2><p>{{ user.email }}</p><span class="active-badge"><i></i> {{ 'Registered user' | t }}</span></div>
-    <div class="detail-section"><h3>{{ 'Account information' | t }}</h3><dl><div><dt><app-icon name="id" [size]="17" /> {{ 'First name' | t }}</dt><dd>{{ user.firstName }}</dd></div><div><dt><app-icon name="id" [size]="17" /> {{ 'Last name' | t }}</dt><dd>{{ user.lastName }}</dd></div><div><dt><app-icon name="users" [size]="17" /> {{ 'User ID' | t }}</dt><dd>#{{ user.id }}</dd></div><div><dt><app-icon name="organizations" [size]="17" /> {{ 'Organization' | t }}</dt><dd>{{ (user.organizationName ?? 'No organization') | t }}</dd></div></dl></div>
+    <div class="detail-section"><h3>{{ 'Account information' | t }}</h3><dl><div><dt><app-icon name="id" [size]="17" /> {{ 'First name' | t }}</dt><dd>{{ user.firstName }}</dd></div><div><dt><app-icon name="id" [size]="17" /> {{ 'Last name' | t }}</dt><dd>{{ user.lastName }}</dd></div><div><dt><app-icon name="users" [size]="17" /> {{ 'User ID' | t }}</dt><dd>#{{ user.id }}</dd></div><div><dt><app-icon name="organizations" [size]="17" /> {{ 'Organization' | t }}</dt><dd>{{ (user.organizationId === undefined ? 'Unknown organization' : (user.organizationName ?? 'No organization')) | t }}</dd></div></dl></div>
     <div class="detail-section"><h3>{{ 'Contact' | t }}</h3><div class="copy-field"><app-icon name="mail" [size]="18" /><span>{{ user.email }}</span><button class="icon-button" (click)="copyEmail(user.email)" [title]="(copied() ? 'Copied' : 'Copy email') | t"><app-icon [name]="copied() ? 'check' : 'copy'" [size]="16" /></button></div></div>
+    <div class="detail-section">
+      <h3>{{ 'Delete user' | t }}</h3>
+      <p class="delete-hint">{{ 'Only users without an organization can be deleted.' | t }}</p>
+      <button class="secondary-button danger-button" (click)="openDeleteConfirmation()" [disabled]="user.organizationId !== null || deleting() || data.loading()">{{ 'Delete user' | t }}</button>
+    </div>
   </aside>
+  @if (confirmingDeletion()) {
+    <app-delete-confirmation
+      title="Delete user"
+      description="Delete this user permanently? Their pending invitations will also be deleted."
+      [identity]="user.firstName + ' ' + user.lastName + ' (' + user.email + ')'"
+      inputLabel="Type the user’s email to confirm"
+      [expectedValue]="user.email"
+      [busy]="deleting()"
+      [disabled]="data.loading() || user.organizationId !== null"
+      [error]="deleteError()"
+      (confirmDeletion)="deleteUser($event)"
+      (cancelDeletion)="confirmingDeletion.set(false)" />
+  }
 }

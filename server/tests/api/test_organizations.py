@@ -6,6 +6,43 @@ from flaskr.errors import InputError
 from threading import Event
 
 
+def test_admin_delete_organization(client):
+    orgId = OrganizationDataHandler.create_organization("Deleted Org")
+    assert orgId is not None
+
+    response = client.delete(
+        f"/organizations/{orgId}",
+        headers=get_auth_headers(client, user_id="admin"),
+    )
+
+    assert response.status_code == 204
+    assert OrganizationDataHandler.get_org(orgId) is None
+
+
+def test_admin_cannot_delete_paying_organization(client):
+    org_id = OrganizationDataHandler.create_organization("Paying Org")
+    assert org_id is not None
+    OrganizationDataHandler.set_is_paying(org_id, True)
+
+    response = client.delete(
+        f"/organizations/{org_id}",
+        headers=get_auth_headers(client, user_id="admin"),
+    )
+
+    assert response.status_code == 400
+    assert OrganizationDataHandler.get_org(org_id) is not None
+    assert OrganizationDataHandler.get_is_paying(org_id) is True
+
+
+def test_delete_organization_requires_admin(client):
+    response = client.delete(
+        "/organizations/1",
+        headers=get_auth_headers(client),
+    )
+
+    assert response.status_code == 401
+
+
 def test_request_organization_subscription_sends_email(client, monkeypatch):
     email_started = Event()
     sent_emails = []

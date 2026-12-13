@@ -1,0 +1,14 @@
+@use '../../../styles/variables' as *;
+
+dialog { width: min(460px, calc(100% - 32px)); max-height: calc(100% - 32px); padding: 26px; border: 1px solid $border; border-radius: 14px; color: $text; background: #fff; box-shadow: 0 20px 60px #0f172a30; }
+dialog::backdrop { background: #0f172a80; }
+h2 { margin: 0 0 12px; font-size: 19px; }
+p { color: $muted; font-size: 12px; line-height: 1.6; }
+.identity { overflow-wrap: anywhere; padding: 11px 12px; border-radius: 8px; color: $text; background: #f1f5f9; font-weight: 600; }
+label { display: block; margin: 20px 0 8px; font-size: 12px; font-weight: 600; }
+input { width: 100%; min-height: 40px; padding: 0 11px; border: 1px solid $border; border-radius: 8px; color: $text; }
+.hint { margin: 7px 0 0; font-size: 11px; }
+.error { margin: 14px 0 0; color: #b91c1c; }
+.actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px; }
+.delete-button { min-height: 38px; padding: 0 15px; border: 1px solid #b91c1c; border-radius: 8px; color: #fff; background: #b91c1c; font-size: 11px; font-weight: 600; cursor: pointer; }
+.delete-button:not(:disabled):hover { border-color: #991b1b; background: #991b1b; }

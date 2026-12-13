@@ -174,6 +174,33 @@ class UserDataHandler:
         return fcm, locale
 
     @classmethod
+    def delete_no_org_user(cls, userId: int):
+        orgIds = cls.get_user_orgs(userId)
+        if orgIds:
+            raise ValueError("User should not have any organization")
+
+        with get_db_access() as conn:
+            cur = conn.cursor()
+            cur.execute("SET LOCAL search_path TO public;")
+
+            cur.execute(
+                "SELECT email FROM public.users WHERE id = %s FOR UPDATE;",
+                (userId,),
+            )
+            account = cur.fetchone()
+            if account is None:
+                raise ValueError("User could not be found")
+
+            email = account[0]
+
+            cur.execute("DELETE FROM public.invitations WHERE email = %s;", (email,))
+            cur.execute(
+                "DELETE FROM public.emailVerificationRequests WHERE email = %s;",
+                (email,),
+            )
+            cur.execute("DELETE FROM public.users WHERE id = %s;", (userId,))
+
+    @classmethod
     def delete_user(cls, userId: int) -> bool:
         with get_db_access() as conn:
             cur = conn.cursor()

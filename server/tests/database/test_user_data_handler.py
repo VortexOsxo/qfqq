@@ -1,4 +1,7 @@
+import pytest
+
 from flaskr.database import UserDataHandler
+from flaskr.database.postgres import get_db_access
 from flaskr.models import User
 
 
@@ -57,3 +60,52 @@ def test_get_user_role_id(app):
     UserDataHandler.update_user_role(3, 1)
     roleId = UserDataHandler.get_user_role_id(3)
     assert roleId == 1
+
+
+def test_delete_no_org_user(app):
+    user = UserDataHandler.create_user(
+        "No",
+        "Organization",
+        "no-org@example.com",
+        "12345",
+    )
+    assert user is not None
+
+    with get_db_access() as conn:
+        cur = conn.cursor()
+        cur.execute(
+            "INSERT INTO public.invitations (orgId, email, roleId) VALUES (1, %s, 1);",
+            (user.email,),
+        )
+        cur.execute(
+            "INSERT INTO public.emailVerificationRequests (email, code) VALUES (%s, %s);",
+            (user.email, "123456"),
+        )
+
+    UserDataHandler.delete_no_org_user(user.id)
+
+    assert UserDataHandler.get_user_by_id(user.id) is None
+    with get_db_access() as conn:
+        cur = conn.cursor()
+        cur.execute(
+            "SELECT 1 FROM public.invitations WHERE email = %s;",
+            (user.email,),
+        )
+        assert cur.fetchone() is None
+        cur.execute(
+            "SELECT 1 FROM public.emailVerificationRequests WHERE email = %s;",
+            (user.email,),
+        )
+        assert cur.fetchone() is None
+
+
+def test_delete_no_org_user_rejects_user_in_org(app):
+    with pytest.raises(ValueError, match="User should not have any organization"):
+        UserDataHandler.delete_no_org_user(1)
+
+    assert UserDataHandler.get_user_by_id(1) is not None
+
+
+def test_delete_no_org_user_rejects_missing_user(app):
+    with pytest.raises(ValueError, match="User could not be found"):
+        UserDataHandler.delete_no_org_user(999)

@@ -4,7 +4,7 @@ from flaskr.errors.input_error import InputError
 from flaskr.services.inputs import input_middleware, LambdaBuilder, RoleIdValidator, StringValidator,EmailValidator, BooleanValidator
 from flaskr.database import OrganizationDataHandler, UserDataHandler
 from flaskr.utils import create_auth_response, create_tokens 
-from flaskr.blueprints.before_request import check_auth_decorator, AuthRequirement
+from flaskr.blueprints.before_request import check_auth_decorator, AuthRequirement, on_exception
 from flaskr.blueprints.middlewares import permission_middleware
 from flaskr.models import Permission, Invitation
 from flaskr.services.emails import EmailDrafter, EmailSender
@@ -70,6 +70,13 @@ def update_organization_paying_status(orgId: int, isPaying: bool):
 @check_auth_decorator(AuthRequirement.Admin)
 def get_all_invitations():
     return jsonify(OrganizationDataHandler.get_all_invites()), 200
+
+@organizations_bp.delete("/<int:orgId>")
+@check_auth_decorator(AuthRequirement.Admin)
+@on_exception()
+def delete_organization(orgId):
+    OrganizationDataHandler.delete_org(orgId)
+    return "", 204
 
 @organizations_bp.get("/status")
 @check_auth_decorator(AuthRequirement.HasOrg)

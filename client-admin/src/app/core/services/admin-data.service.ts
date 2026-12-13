@@ -10,6 +10,7 @@ export class AdminDataService {
   readonly loading = signal(false);
   readonly loaded = signal(false);
   readonly error = signal('');
+  private reloadPending = false;
 
   constructor(private readonly api: AdminApiService) {}
 
@@ -46,15 +47,35 @@ export class AdminDataService {
       )),
     ).subscribe({
       next: ({ users, organizations }) => {
+        if (this.reloadPending) {
+          this.reloadPending = false;
+          this.loading.set(false);
+          this.load(true);
+          return;
+        }
         this.users.set(users);
         this.organizations.set(organizations);
         this.loaded.set(true);
         this.loading.set(false);
       },
       error: () => {
+        if (this.reloadPending) {
+          this.reloadPending = false;
+          this.loading.set(false);
+          this.load(true);
+          return;
+        }
         this.error.set('We couldn’t load your data. Check your connection and try again.');
         this.loading.set(false);
       },
     });
+  }
+
+  refreshAfterDeletion(): void {
+    if (this.loading()) {
+      this.reloadPending = true;
+    } else {
+      this.load(true);
+    }
   }
 }

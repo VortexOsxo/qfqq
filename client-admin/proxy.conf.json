@@ -3,6 +3,11 @@
     "target": "http://localhost:5000",
     "secure": false
   },
+  "/admin-api/": {
+    "target": "http://localhost:5000",
+    "secure": false,
+    "pathRewrite": { "^/admin-api": "" }
+  },
   "/users/": {
     "target": "http://localhost:5000",
     "secure": false

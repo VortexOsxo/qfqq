@@ -19,6 +19,18 @@ def test_create_organization_defaults(app):
     assert isPaying is False
 
 
+def test_delete_organization(app):
+    orgId = OrganizationDataHandler.create_organization("Bubbly")
+
+    OrganizationDataHandler.delete_org(orgId)
+
+    assert OrganizationDataHandler.get_org(orgId) is None
+    assert read_query(
+        "SELECT EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = %s);",
+        (str(orgId),),
+    )[0][0] is False
+
+
 def test_set_is_paying(app):
     orgId = OrganizationDataHandler.create_organization("Bubbly")
 

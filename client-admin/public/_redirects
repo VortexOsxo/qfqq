@@ -1,4 +1,6 @@
 /auth/admin-login                  https://quifaitquoiquand.com/auth/admin-login                  200
+/admin-api/users/:id               https://quifaitquoiquand.com/users/:id                        200
+/admin-api/organizations/:id       https://quifaitquoiquand.com/organizations/:id                200
 /users/all                         https://quifaitquoiquand.com/users/all                         200
 /users/:id/orgs                    https://quifaitquoiquand.com/users/:id/orgs                    200
 /organizations/all                 https://quifaitquoiquand.com/organizations/all                 200

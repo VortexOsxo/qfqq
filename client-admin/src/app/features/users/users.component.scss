@@ -57,5 +57,6 @@ dd { margin: 0; color: $text; font-size: 11px; font-weight: 550; }
 .copy-field { display: flex; align-items: center; gap: 9px; padding: 9px 9px 9px 12px; border: 1px solid $border; border-radius: 9px; color: #94a3b8; background: #f8fafc; }
 .copy-field > span { min-width: 0; flex: 1; overflow: hidden; color: $text; font-size: 10px; text-overflow: ellipsis; }
 .copy-field .icon-button { width: 28px; height: 28px; background: #fff; }
+.delete-hint { color: $muted; font-size: 11px; line-height: 1.5; }
 @media (max-width: 700px) { .directory-toolbar { align-items: stretch; flex-direction: column; gap: 12px; } .search-box { width: 100%; } .toolbar-right { justify-content: flex-end; margin-left: 0; } th, td { padding-right: 16px; padding-left: 16px; } th:nth-child(2), td:nth-child(2) { display: none; } .results-meta span + span { display: none; } }
 @media (max-width: 480px) { .page-heading .secondary-button { width: 38px; padding: 0; font-size: 0; } .user-cell small { display: none; } th:nth-child(3), td:nth-child(3) { display: none; } .pagination { align-items: flex-start; flex-direction: column; gap: 10px; } .pagination > div { align-self: flex-end; } }

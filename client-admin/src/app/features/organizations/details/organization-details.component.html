@@ -6,12 +6,26 @@
 @if (organization(); as organization) {
   <section class="organization-header">
     <div class="organization-identity"><span class="org-avatar large" [class]="avatarClass()">{{ organizationInitials(organization) }}</span><div><p class="eyebrow">{{ 'ORGANIZATION WORKSPACE' | t }}</p><h1>{{ organization.name }}</h1><p class="slug">&#64;{{ organization.slug }} <span>•</span> {{ 'Organization #' | t }}{{ organization.id }} <span class="payment-pill" [class.paying]="organization.accessStatus === 'paidAccess'" [class.expired]="organization.accessStatus === 'noAccess'"><i></i>{{ organizationStatusLabel(organization) | t }}</span></p></div></div>
-    <div class="header-actions"><button class="secondary-button" (click)="togglePaying()" [disabled]="payingLoading()">{{ (organization.isPaying ? 'Mark as not paying' : 'Mark as paying') | t }}</button><button class="secondary-button" (click)="refresh()" [disabled]="data.loading() || invitationsLoading()"><app-icon name="refresh" [size]="16" [class.spinning]="data.loading() || invitationsLoading()" /> {{ 'Refresh data' | t }}</button></div>
+    <div class="header-actions"><button class="secondary-button danger-button" (click)="openDeleteConfirmation()" [disabled]="deleting() || payingLoading() || data.loading() || !!deleteBlockReason()" [attr.aria-describedby]="deleteBlockReason() ? 'delete-organization-restriction' : null">{{ 'Delete organization' | t }}</button><button class="secondary-button" (click)="togglePaying()" [disabled]="payingLoading() || deleting()">{{ (organization.isPaying ? 'Mark as not paying' : 'Mark as paying') | t }}</button><button class="secondary-button" (click)="refresh()" [disabled]="data.loading() || invitationsLoading() || deleting()"><app-icon name="refresh" [size]="16" [class.spinning]="data.loading() || invitationsLoading()" /> {{ 'Refresh data' | t }}</button></div>
   </section>
 
+  @if (deleteBlockReason()) { <p id="delete-organization-restriction" class="delete-restriction" role="status">{{ deleteBlockReason() | t }}</p> }
   @if (data.error()) { <div class="error-banner" role="alert">{{ data.error() | t }} <button (click)="data.load(true)">{{ 'Try again' | t }}</button></div> }
   @if (invitationsError()) { <div class="error-banner" role="alert">{{ invitationsError() | t }} <button (click)="loadInvitations(true)">{{ 'Try again' | t }}</button></div> }
   @if (payingError()) { <div class="error-banner" role="alert">{{ payingError() | t }}</div> }
+  @if (confirmingDeletion()) {
+    <app-delete-confirmation
+      title="Delete organization"
+      description="Delete this organization permanently? Its workspace data, memberships and invitations will be deleted. User accounts will remain."
+      [identity]="organization.name + ' (@' + organization.slug + ', #' + organization.id + ')'"
+      inputLabel="Type the organization name to confirm"
+      [expectedValue]="organization.name"
+      [busy]="deleting()"
+      [disabled]="data.loading() || payingLoading() || !!deleteBlockReason()"
+      [error]="deleteBlockReason() || deleteError()"
+      (confirmDeletion)="deleteOrganization($event)"
+      (cancelDeletion)="confirmingDeletion.set(false)" />
+  }
 
   <div class="stats-grid">
     <article class="stat-card"><span class="stat-icon blue"><app-icon name="users" [size]="21" /></span><div><strong>{{ users().length }}</strong><h2>{{ users().length === 1 ? ('Current user' | t) : ('Current users' | t) }}</h2><p>{{ 'Members of this organization' | t }}</p></div></article>

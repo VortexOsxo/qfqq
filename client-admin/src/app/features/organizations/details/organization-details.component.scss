@@ -5,6 +5,7 @@
 .back-link:hover { color: $primary; }
 .organization-header { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 28px; }
 .header-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.delete-restriction { margin: -12px 0 22px; color: $muted; font-size: 11px; }
 .organization-identity { display: flex; align-items: center; gap: 18px; min-width: 0; }
 .org-avatar { display: grid; place-items: center; flex-shrink: 0; width: 46px; height: 46px; border-radius: 12px; color: $primary; background: #edf3f8; font-size: 12px; font-weight: 650; }
 .org-avatar.avatar-1 { color: #7c3aed; background: #f0ebff; }
@@ -59,3 +60,4 @@ tbody tr:hover { background: #f8faff; }
 .details-loading .card { height: 120px; }
 .details-loading .panel { display: block; height: 300px; margin-top: 24px; }
 @media (max-width: 650px) { .organization-header { align-items: flex-start; } .organization-header > .header-actions .secondary-button:last-child { width: 38px; padding: 0; font-size: 0; } .org-avatar.large { width: 52px; height: 52px; border-radius: 14px; font-size: 14px; } .organization-identity { gap: 13px; } .organization-identity h1 { font-size: 23px; white-space: normal; } .stats-grid { grid-template-columns: 1fr; gap: 12px; } th, td { padding-right: 16px; padding-left: 16px; } th:nth-child(2), td:nth-child(2) { display: none; } .invitations-card th:nth-child(2), .invitations-card td:nth-child(2) { display: table-cell; } }
+@media (max-width: 900px) { .organization-header { flex-wrap: wrap; } .header-actions { flex-wrap: wrap; } }

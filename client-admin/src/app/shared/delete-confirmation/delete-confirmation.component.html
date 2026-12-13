@@ -1,0 +1,15 @@
+<dialog #dialog aria-labelledby="delete-confirmation-title" aria-describedby="delete-confirmation-description" (cancel)="cancel($event)">
+  <form (ngSubmit)="confirm()">
+    <h2 id="delete-confirmation-title">{{ title | t }}</h2>
+    <p id="delete-confirmation-description">{{ description | t }}</p>
+    <p class="identity">{{ identity }}</p>
+    <label for="delete-confirmation-input">{{ inputLabel | t }}</label>
+    <input id="delete-confirmation-input" type="text" name="confirmation" [(ngModel)]="enteredValue" [disabled]="busy" autocomplete="off" autocapitalize="off" spellcheck="false" autofocus />
+    <p class="hint">{{ 'Enter the value exactly as shown.' | t }}</p>
+    @if (error) { <p class="error" role="alert">{{ error | t }}</p> }
+    <div class="actions">
+      <button type="button" class="secondary-button" [disabled]="busy" (click)="cancel()">{{ 'Cancel' | t }}</button>
+      <button type="submit" class="delete-button" [disabled]="busy || disabled || !expectedValue || enteredValue !== expectedValue">{{ (busy ? 'Deleting…' : title) | t }}</button>
+    </div>
+  </form>
+</dialog>

@@ -46,7 +46,20 @@ class OrganizationDataHandler:
             # TODO: Logging
             pass
         return None
-    
+
+    @classmethod
+    def delete_org(cls, orgId):
+        isPaying = cls.get_is_paying(orgId)
+        if isPaying:
+            raise ValueError("Can't delete a paying organization")
+        with get_db_access() as conn:
+            cur = conn.cursor()
+
+            cur.execute(
+                sql.SQL("DROP SCHEMA  IF EXISTS {} CASCADE;").format(sql.Identifier(str(orgId)))
+            )
+            cur.execute("DELETE FROM public.organizations WHERE id = %s;", (orgId,))
+
     @classmethod
     def get_org(cls, id: int):
         query = f"SELECT id, slug, name from public.organizations WHERE id = %s LIMIT 1;"
@@ -102,7 +115,7 @@ class OrganizationDataHandler:
     def get_existing_slugs(cls):
         query = "SELECT slug from public.organizations;"
         return [res[0] for res in read_query(query)]
-    
+
     @classmethod
     def get_user_org_id(cls, userId):
         query = "SELECT orgId FROM public.memberships WHERE userId = %s LIMIT 1;"
@@ -144,7 +157,7 @@ class OrganizationDataHandler:
         query = "INSERT INTO public.invitations (orgId, email, roleId) VALUES (%s, %s, %s);"
         params = (orgId, email, roleId or 1)
         write_query(query, params)
-    
+
     @classmethod
     def delete_email_invite(cls, email):
         query = "DELETE FROM public.invitations WHERE email = %s;"

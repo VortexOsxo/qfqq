@@ -1,7 +1,7 @@
 from flask import Blueprint, jsonify, g, request
 
 from flaskr.database import UserDataHandler, RoleDataHandler, NotificationOffsetDataHandler
-from flaskr.blueprints.before_request import login_required, admin_required
+from flaskr.blueprints.before_request import login_required, admin_required, on_exception
 from flaskr.blueprints.middlewares import permission_middleware, Permission
 from flaskr.services.inputs import input_middleware, LambdaBuilder, RoleIdValidator, StringValidator, BooleanValidator
 
@@ -9,7 +9,7 @@ users_bp = Blueprint('users', __name__, url_prefix='/users')
 
 @users_bp.before_request
 def authorize_user_request():
-    if request.endpoint in ('users.get_all_users', 'users.get_user_orgs'):
+    if request.endpoint in ('users.get_all_users', 'users.get_user_orgs', 'users.delete_user'):
         return admin_required()
     return login_required()
 
@@ -94,4 +94,10 @@ def update_fcm(userId:int, fcm: str, locale: str):
         return "", 403
 
     UserDataHandler.upsert_user_fcm(userId, fcm, locale)
+    return "", 204
+
+@users_bp.delete("/<int:userId>")
+@on_exception()
+def delete_user(userId):
+    UserDataHandler.delete_no_org_user(userId)
     return "", 204

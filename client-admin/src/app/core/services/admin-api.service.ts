@@ -11,6 +11,10 @@ export class AdminApiService {
     return this.http.get<User[]>('/users/all');
   }
 
+  deleteUser(userId: number): Observable<void> {
+    return this.http.delete<void>(`/admin-api/users/${userId}`);
+  }
+
   getUserOrganizations(userId: number): Observable<Organization[]> {
     return this.http.get<Organization[]>(`/users/${userId}/orgs`);
   }
@@ -37,5 +41,9 @@ export class AdminApiService {
         ),
       ),
     );
+  }
+
+  deleteOrganization(organizationId: number): Observable<void> {
+    return this.http.delete<void>(`/admin-api/organizations/${organizationId}`);
   }
 }

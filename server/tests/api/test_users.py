@@ -3,6 +3,44 @@ from datetime import timedelta
 from tests.api.utils import get_auth_headers
 from flaskr.database.handlers.notification_offset_data_handler import NotificationOffsetDataHandler
 from flaskr.services.notifications.notification_type import NotificationType
+from flaskr.database.handlers import UserDataHandler
+
+
+def test_admin_delete_no_org_user(client):
+    user = UserDataHandler.create_user(
+        "Deleted",
+        "User",
+        "deleted-user@example.com",
+        "12345",
+    )
+    assert user is not None
+
+    response = client.delete(
+        f"/users/{user.id}",
+        headers=get_auth_headers(client, user_id="admin"),
+    )
+
+    assert response.status_code == 204
+    assert UserDataHandler.get_user_by_id(user.id) is None
+
+
+def test_delete_no_org_user_requires_admin(client):
+    response = client.delete(
+        "/users/1",
+        headers=get_auth_headers(client),
+    )
+
+    assert response.status_code == 401
+
+
+def test_delete_user_rejects_user_in_organization(client):
+    response = client.delete(
+        "/users/1",
+        headers=get_auth_headers(client, user_id="admin"),
+    )
+
+    assert response.status_code == 400
+    assert UserDataHandler.get_user_by_id(1) is not None
 
 def test_get_users_permissions(client):
     headers = get_auth_headers(client)

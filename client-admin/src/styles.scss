@@ -20,6 +20,8 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .primary-button:not(:disabled):hover { border-color: $primary-dark; background: $primary-dark; box-shadow: 0 5px 12px #36618e30; }
 .secondary-button { border: 1px solid $border; color: #526077; background: #fff; }
 .secondary-button:not(:disabled):hover { border-color: #cbd5e1; color: $primary; background: #fbfdff; }
+.danger-button { border-color: #fecaca; color: #b91c1c; }
+.danger-button:not(:disabled):hover { border-color: #fca5a5; color: #991b1b; background: #fef2f2; }
 .icon-button { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 7px; color: inherit; background: transparent; cursor: pointer; transition: color .15s, background .15s; }
 .icon-button:not(:disabled):hover { color: $primary; background: $primary-soft; }
 

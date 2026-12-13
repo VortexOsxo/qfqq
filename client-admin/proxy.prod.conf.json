@@ -4,6 +4,12 @@
     "secure": true,
     "changeOrigin": true
   },
+  "/admin-api/": {
+    "target": "https://quifaitquoiquand.com",
+    "secure": true,
+    "changeOrigin": true,
+    "pathRewrite": { "^/admin-api": "" }
+  },
   "/users/": {
     "target": "https://quifaitquoiquand.com",
     "secure": true,
