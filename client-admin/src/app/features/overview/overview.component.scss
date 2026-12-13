@@ -28,7 +28,7 @@
 .person-row:hover { background: #f8faff; }
 .person-row > app-icon { color: #b0bac9; }
 .avatar { display: grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; border-radius: 10px; font-size: 10px; font-weight: 650; }
-.avatar-blue { color: #2563eb; background: #eaf2ff; }
+.avatar-blue { color: $primary; background: #edf3f8; }
 .avatar-violet { color: #7c3aed; background: #f0ebff; }
 .person-name { min-width: 0; flex: 1; }
 .person-name strong, .person-name small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

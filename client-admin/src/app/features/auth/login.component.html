@@ -2,7 +2,7 @@
   <section class="brand-panel" [attr.aria-label]="'QFQQ administration' | t">
     <div class="brand-content">
       <a class="brand" href="/login" [attr.aria-label]="'QFQQ Admin home' | t">
-        <span class="brand-mark">Q<span></span></span>
+        <img class="brand-mark" src="/qfqq-icon.png" alt="" />
         <span>QFQQ <small>ADMIN</small></span>
       </a>
 
@@ -28,7 +28,7 @@
   <section class="form-panel">
     <button class="language-toggle login-language" (click)="i18n.toggle()" [attr.aria-label]="(i18n.language() === 'en' ? 'Switch to French' : 'Switch to English') | t">{{ i18n.language() === 'en' ? 'FR' : 'EN' }}</button>
     <div class="mobile-brand brand">
-      <span class="brand-mark">Q<span></span></span>
+      <img class="brand-mark" src="/qfqq-icon.png" alt="" />
       <span>QFQQ <small>ADMIN</small></span>
     </div>
     <div class="login-card">

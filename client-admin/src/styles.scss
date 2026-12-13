@@ -5,7 +5,7 @@ html { min-width: 320px; font-family: Inter, ui-sans-serif, -apple-system, Blink
 body { margin: 0; color: $text; background: $background; }
 button, input, select { font: inherit; }
 button, a, input, select { -webkit-tap-highlight-color: transparent; }
-button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #2563eb30; outline-offset: 2px; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #36618e30; outline-offset: 2px; }
 button:disabled { cursor: not-allowed; opacity: .55; }
 ::selection { color: #1e3a8a; background: #dbeafe; }
 
@@ -16,8 +16,8 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .page-heading > div > p:last-child { margin: 8px 0 0; color: $muted; font-size: 12px; line-height: 1.5; }
 
 .primary-button, .secondary-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; padding: 0 15px; border-radius: 8px; font-size: 11px; font-weight: 550; cursor: pointer; transition: background .18s, border-color .18s, box-shadow .18s; }
-.primary-button { border: 1px solid $primary; color: #fff; background: $primary; box-shadow: 0 3px 8px #2563eb24; }
-.primary-button:not(:disabled):hover { border-color: $primary-dark; background: $primary-dark; box-shadow: 0 5px 12px #2563eb30; }
+.primary-button { border: 1px solid $primary; color: #fff; background: $primary; box-shadow: 0 3px 8px #36618e24; }
+.primary-button:not(:disabled):hover { border-color: $primary-dark; background: $primary-dark; box-shadow: 0 5px 12px #36618e30; }
 .secondary-button { border: 1px solid $border; color: #526077; background: #fff; }
 .secondary-button:not(:disabled):hover { border-color: #cbd5e1; color: $primary; background: #fbfdff; }
 .icon-button { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 7px; color: inherit; background: transparent; cursor: pointer; transition: color .15s, background .15s; }

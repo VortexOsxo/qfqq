@@ -2,7 +2,7 @@
 
 .directory-controls { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; padding: 10px 12px; border: 1px solid $border; border-radius: 12px; background: #fff; }
 .search-box { display: flex; align-items: center; min-width: 0; height: 36px; flex: 1 1 240px; padding: 0 10px; border: 1px solid $border; border-radius: 8px; color: #94a3b8; background: #fbfcfe; transition: border-color .2s, box-shadow .2s; }
-.search-box:focus-within { border-color: #93b4f8; box-shadow: 0 0 0 3px #2563eb0c; background: #fff; }
+.search-box:focus-within { border-color: #93a9be; box-shadow: 0 0 0 3px #36618e0c; background: #fff; }
 .search-box input { min-width: 0; height: 100%; flex: 1; padding: 0 10px; border: 0; outline: 0; color: $text; background: transparent; font-size: 12px; }
 .search-box input::placeholder { color: #94a3b8; }
 .search-box .icon-button { width: 25px; height: 25px; }
@@ -15,7 +15,7 @@ select:focus { border-color: $primary; }
 .organization-card { position: relative; min-width: 0; padding: 22px; border: 1px solid $border; border-radius: 14px; outline: none; background: #fff; cursor: pointer; transition: transform .18s, border-color .18s, box-shadow .18s; }
 .organization-card:not(.skeleton-card):hover, .organization-card:focus-visible { transform: translateY(-2px); border-color: #cbdaf6; box-shadow: 0 9px 25px #1720330a; }
 .card-top { display: flex; align-items: flex-start; }
-.org-avatar { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 12px; color: #2563eb; background: #eaf2ff; font-size: 12px; font-weight: 650; }
+.org-avatar { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 12px; color: $primary; background: #edf3f8; font-size: 12px; font-weight: 650; }
 .org-avatar.avatar-1 { color: #7c3aed; background: #f0ebff; }
 .org-avatar.avatar-2 { color: #0d9488; background: #e6faf7; }
 .org-avatar.avatar-3 { color: #c26a14; background: #fff5e7; }

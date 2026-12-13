@@ -5,13 +5,12 @@
 .sidebar-header { display: flex; align-items: center; justify-content: space-between; padding: 0 10px; }
 .brand { display: inline-flex; align-items: center; gap: 11px; color: #fff; font-size: 19px; font-weight: 750; letter-spacing: -.4px; text-decoration: none; }
 .brand small { display: block; margin-top: 1px; color: #94a3b8; font-size: 7px; letter-spacing: 3px; }
-.brand-mark { position: relative; display: grid; place-items: center; width: 37px; height: 37px; border-radius: 10px; background: $primary; color: #fff; font-size: 22px; font-weight: 800; }
-.brand-mark span { position: absolute; right: 5px; bottom: 5px; width: 5px; height: 5px; border-radius: 50%; background: #93c5fd; }
+.brand-mark { width: 37px; height: 37px; border-radius: 10px; object-fit: cover; box-shadow: 0 5px 16px #050d2233; }
 .workspace-label { margin: 48px 13px 13px; color: #64748b; font-size: 9px; font-weight: 700; letter-spacing: 1.7px; }
 nav { display: flex; flex-direction: column; gap: 5px; }
 nav a { position: relative; display: flex; align-items: center; gap: 13px; height: 44px; padding: 0 13px; border-radius: 9px; color: #94a3b8; font-size: 13px; font-weight: 500; text-decoration: none; transition: color .18s, background .18s; }
 nav a:hover { color: #e2e8f0; background: #ffffff08; }
-nav a.active { color: #fff; background: #2563eb; box-shadow: 0 5px 16px #050d2233; }
+nav a.active { color: #fff; background: $primary; box-shadow: 0 5px 16px #050d2233; }
 .sidebar-bottom { margin-top: auto; }
 .secure-card { display: flex; align-items: center; gap: 11px; margin: 0 2px 18px; padding: 14px; border: 1px solid #ffffff0c; border-radius: 10px; background: #ffffff05; }
 .secure-card > span { color: #60a5fa; }
