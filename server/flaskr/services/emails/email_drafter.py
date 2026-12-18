@@ -238,6 +238,7 @@ class EmailDrafter:
         recipient: str, org_name: str, lang: str = 'fr'
     ) -> Email:
         windows_link = os.getenv('WINDOWS_STORE_PRODUCT_LINK')
+        ios_link = os.getenv('APPLE_STORE_PRODUCT_LINK')
         safe_org_name = escape(org_name)
 
         if lang == 'en':
@@ -248,7 +249,8 @@ class EmailDrafter:
                 'an account in the application.'
             )
             download_message = 'Get the application to get started:'
-            download_label = 'Download QFQQ for Windows'
+            windows_download_label = 'Download QFQQ for Windows'
+            ios_download_label = 'Download QFQQ for iOS'
             sign_off = 'Thank you,<br>The QuiFaitQuoiQuand Team'
         else:
             subject = f"Invitation à rejoindre '{org_name}' - QuiFaitQuoiQuand"
@@ -258,7 +260,8 @@ class EmailDrafter:
                 'la création de votre compte dans l’application.'
             )
             download_message = 'Téléchargez l’application pour commencer :'
-            download_label = 'Télécharger QFQQ pour Windows'
+            windows_download_label = 'Télécharger QFQQ pour Windows'
+            ios_download_label = 'Télécharger QFQQ pour iOS'
             sign_off = 'Merci,<br>L’équipe QuiFaitQuoiQuand'
 
         body = EmailDrafter._format_email_card(
@@ -269,7 +272,11 @@ class EmailDrafter:
 <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 24px;">
     <tr>
         <td bgcolor="#36618E" style="border-radius:4px;">
-            <a href="{windows_link}" style="display:inline-block; padding:12px 20px; color:#ffffff; font-weight:bold; text-decoration:none;">{download_label}</a>
+            <a href="{escape(windows_link or '')}" style="display:inline-block; padding:12px 20px; color:#ffffff; font-weight:bold; text-decoration:none;">{windows_download_label}</a>
+        </td>
+        <td width="12"></td>
+        <td bgcolor="#36618E" style="border-radius:4px;">
+            <a href="{escape(ios_link or '')}" style="display:inline-block; padding:12px 20px; color:#ffffff; font-weight:bold; text-decoration:none;">{ios_download_label}</a>
         </td>
     </tr>
 </table>
