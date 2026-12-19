@@ -68,6 +68,12 @@ class ChatDataHandler:
         return [ChatWithUpToDate(*row) for row in rows]
 
     @classmethod
+    def get_message(cls, messageId: int) -> Message | None:
+        query = "SELECT m.id, m.chatId, m.senderId, m.content, m.sentAt FROM messages m WHERE m.id = %s;"
+        results = read_query(query, (messageId,))
+        return Message(*results[0]) if results else None
+
+    @classmethod
     def leave_chat(cls, chatId: int, userId: int) -> bool:
         with get_db_access() as conn:
             result = conn.execute(

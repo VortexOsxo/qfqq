@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:qfqq/common/models/states/auth_state.dart';
+import 'package:qfqq/common/providers/chats_provider.dart';
 import 'package:qfqq/common/providers/locale_provider.dart';
 import 'package:qfqq/common/providers/router_provider.dart';
 import 'package:qfqq/common/services/auth_service.dart';
@@ -16,7 +16,7 @@ final pushNotificationServiceProvider = Provider((ref) {
     ref.read(qfqqHttpClientProvider),
     ref.read(authStateProvider.notifier),
     ref.read(localeProvider.notifier),
-    ref.read(routerProvider),
+    ref
   );
 });
 
@@ -24,14 +24,14 @@ class PushNotificationService {
   static final FirebaseMessaging _messaging = FirebaseMessaging.instance;
   final QfqqHttpClient _http;
   final LocaleNotifier _locale;
-  final GoRouter _router;
+  final Ref ref;
   
   int? userId;
 
   StreamSubscription<RemoteMessage>? _openedAppSubscription;
   StreamSubscription<String>? _tokenRefreshSubscription;
 
-  PushNotificationService(this._http, AuthService authService, this._locale, this._router) {
+  PushNotificationService(this._http, AuthService authService, this._locale, this.ref) {
     authService.connectionNotifier.subscribe(_initialize);
     authService.disconnectionNotifier.subscribe((_) => _clear(null));
   }
@@ -107,10 +107,20 @@ class PushNotificationService {
 
     if (id == null) return;
 
+    final router = ref.read(routerProvider);
     if (type == 'MeetingStart' || type == 'MeetingStarted') {
-      _router.go('/agendas/$id');
+      router.go('/agendas/$id');
     } else if (type == 'DecisionDue') {
-      _router.go('/decisions/$id');
+      router.go('/decisions/$id');
+    } else if (type == 'ChatMessageSent') {
+      final chatService = ref.read(chatUiProvider.notifier);
+      int chatId = int.parse(data['chatId']);
+      chatService.selectChat(chatId);
+
+      final messagesService = ref.read(chatMessagesProvider(chatId).notifier);
+      messagesService.onMessageReceived();
+
+      router.go(isMobile ? '/chat/view' : '/chat');
     }
   }
 }

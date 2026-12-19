@@ -70,6 +70,19 @@ def test_send_and_paginate_messages(app):
     assert ChatDataHandler.get_messages(chat_id, 10, 2) == []
 
 
+def test_get_message_returns_message(app):
+    chat_id = ChatDataHandler.create_chat("Name", [1, 2])
+    sent = ChatDataHandler.send_message(chat_id, 2, "A message")
+
+    message = ChatDataHandler.get_message(sent.id)
+
+    assert message == sent
+
+
+def test_get_message_returns_none_when_missing(app):
+    assert ChatDataHandler.get_message(999999) is None
+
+
 def test_get_messages_invalid():
     chat_id = ChatDataHandler.create_chat("Name", [1, 2])
 

@@ -7,14 +7,8 @@ from ..notification_type import NotificationType
 from datetime import timedelta, datetime
 
 _STRINGS = {
-    'en': {
-        'title': 'New chat message received',
-        'body': 'You have received a new chat message.',
-    },
-    'fr': {
-        'title': 'Nouveau message reçu',
-        'body': 'Vous avez reçu un nouveau message.',
-    },
+    'en': { 'title': 'New chat message received' },
+    'fr': { 'title': 'Nouveau message reçu' },
 }
 
 
@@ -44,10 +38,14 @@ class ChatMessageSentNotificationHandler:
         token, locale = UserDataHandler.get_user_fcm(userId)
         if token is None:
             return None
+
+        message = ChatDataHandler.get_message(target.targetId)
+        if message is None: return None
+
         strings = _STRINGS.get(locale, _STRINGS["fr"])
         return Notification(
             token,
             strings["title"],
-            strings["body"],
-            data={"type": self.type, "id": str(target.targetId)},
+            message.content,
+            data={"type": self.type, "id": str(target.targetId), "chatId": str(message.chatId)},
         )
