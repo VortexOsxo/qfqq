@@ -8,6 +8,7 @@ import 'package:qfqq/common/services/auth_service.dart';
 import 'package:qfqq/common/services/decisions_service.dart';
 import 'package:qfqq/common/services/qfqq_http_client.dart';
 import 'package:qfqq/common/services/web_socket_service.dart';
+import 'package:qfqq/common/utils/is_id_valid.dart';
 import 'package:qfqq/common/widgets/modal/meeting_review_modal.dart';
 
 class MeetingAgendaService extends StateNotifier<List<MeetingAgenda>> {
@@ -16,16 +17,18 @@ class MeetingAgendaService extends StateNotifier<List<MeetingAgenda>> {
 
   int _currentMeeting = -1;
 
-  MeetingAgendaService(this._http, AuthService auth, this.decisionsService) : super([]) {
+  MeetingAgendaService(this._http, AuthService auth, this.decisionsService)
+    : super([]) {
     auth.connectionNotifier.subscribe((_) => _loadMeetingAgendas());
     auth.disconnectionNotifier.subscribe((_) => _clearMeetingAgendas());
   }
 
-  void _clearMeetingAgendas() {
-    state = [];
-  }
+  void _clearMeetingAgendas() => state = [];
 
-  Future<bool> createMeetingAgenda(MeetingAgenda agenda, {int? previousMeetingId}) async {
+  Future<bool> createMeetingAgenda(
+    MeetingAgenda agenda, {
+    int? previousMeetingId,
+  }) async {
     var body =
         previousMeetingId != null
             ? jsonEncode({
@@ -37,13 +40,18 @@ class MeetingAgendaService extends StateNotifier<List<MeetingAgenda>> {
     final response = await _http.post(
       _http.getUri('meeting-agendas'),
       headers: {'Content-Type': 'application/json'},
-      body: body
+      body: body,
     );
+    if (response.statusCode != 201) return false;
 
-    dynamic data = jsonDecode(response.body);
+    final nextMeeting =  MeetingAgenda.fromJson(jsonDecode(response.body));
+
+    MeetingAgenda updatePreviousMeeting(MeetingAgenda meeting) =>
+      isIdValidAndEqual(previousMeetingId, meeting.id) ? meeting.copyWith(newNextMeetingId: nextMeeting.id) : meeting;
 
     if (response.statusCode == 201) {
-      state = [...state, MeetingAgenda.fromJson(data)];
+      final copy = state.map(updatePreviousMeeting);
+      state = [...copy, nextMeeting];
       return true;
     }
     return false;
@@ -87,9 +95,10 @@ class MeetingAgendaService extends StateNotifier<List<MeetingAgenda>> {
     if (meetingId == -1) {
       return;
     }
-    state = state
-      .map((e) => (e.id != meetingId) ? e : e.copyWith(newStatus: status))
-      .toList();
+    state =
+        state
+            .map((e) => (e.id != meetingId) ? e : e.copyWith(newStatus: status))
+            .toList();
   }
 
   Future<bool> updateMeetingAgendaStatus(
@@ -120,9 +129,10 @@ class MeetingAgendaService extends StateNotifier<List<MeetingAgenda>> {
   }
 
   void projectRemoved(int projectId) {
-    final meetingsToRemove = state.where((m) => m.projectId == projectId).toList();
+    final meetingsToRemove =
+        state.where((m) => m.projectId == projectId).toList();
     if (meetingsToRemove.isEmpty) return;
-    
+
     state = state.where((m) => m.projectId != projectId).toList();
     for (var meeting in meetingsToRemove) {
       decisionsService.meetingRemoved(meeting.id);
@@ -202,7 +212,8 @@ class MeetingAgendaService extends StateNotifier<List<MeetingAgenda>> {
   }
 
   void _reloadDecisions(int meetingId) async {
-    decisionsService.reload(); // TODO: Optimize, we don't want to reload all decisions, only the one we need to
+    decisionsService
+        .reload(); // TODO: Optimize, we don't want to reload all decisions, only the one we need to
   }
 
   void _showEndMeetingReview() {

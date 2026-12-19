@@ -29,7 +29,7 @@ class MeetingAgenda {
     this.goals = '',
   });
 
-  MeetingAgenda copyWith({MeetingAgendaStatus? newStatus}) {
+  MeetingAgenda copyWith({MeetingAgendaStatus? newStatus, int? newNextMeetingId}) {
     return MeetingAgenda(
         id: id,
         number: number,
@@ -42,7 +42,7 @@ class MeetingAgenda {
       ..meetingLocation = meetingLocation
       ..animatorId = animatorId
       ..projectId = projectId
-      ..nextMeetingId = nextMeetingId
+      ..nextMeetingId = newNextMeetingId ?? nextMeetingId
       ..participantsIds = List<int>.from(participantsIds)
       ..themes = List<String>.from(themes);
   }

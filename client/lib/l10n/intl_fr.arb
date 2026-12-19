@@ -227,6 +227,7 @@
 
   "agendaNextCreation": "Planifier la prochaine réunion",
   "agendaNextCreationPlan": "Planifier",
+  "agendaNextMeetingAlreadyCreated": "Prochaine réunion créée",
   
   "authServiceInvalidCredentials": "Email ou mot de passe invalide.",
   "commonConnectionError": "Erreur de connexion",

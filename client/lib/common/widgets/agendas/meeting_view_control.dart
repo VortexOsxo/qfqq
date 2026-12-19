@@ -6,6 +6,7 @@ import 'package:qfqq/common/models/permissions.dart';
 import 'package:qfqq/common/providers/meeting_agendas_provider.dart';
 import 'package:qfqq/common/services/meeting_agenda_service.dart';
 import 'package:qfqq/common/services/modal_service.dart';
+import 'package:qfqq/common/utils/is_id_valid.dart';
 import 'package:qfqq/common/utils/platform.dart';
 import 'package:qfqq/common/utils/validation.dart';
 import 'package:qfqq/common/widgets/agendas/agenda_next_creation.dart';
@@ -135,7 +136,35 @@ class MeetingViewControl extends ConsumerWidget {
     );
   }
 
-  Widget _nextMeetingButton(BuildContext context) {
+  Widget _nextMeetingButton(BuildContext context) => _NextMeetingButtonWidget(meeting.id);
+
+  Widget _deleteButton(BuildContext context, WidgetRef ref) {
+    return PermissionRequired(
+      neededPermissions: Permissions(deleteContent: true),
+      child: TextButton(
+        onPressed: () => deleteAgenda(context, ref),
+        child: Text(S.of(context).commonDelete),
+      ),
+    );
+  }
+}
+
+class _NextMeetingButtonWidget extends ConsumerWidget {
+  final int meetingId;
+
+  const _NextMeetingButtonWidget(this.meetingId);
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final meeting = ref.watch(meetingAgendaByIdProvider(meetingId));
+    if (meeting == null) return SizedBox.shrink();
+
+    if (isIdValid(meeting.nextMeetingId)) {
+      return Center(
+        child: Text(S.of(context).agendaNextMeetingAlreadyCreated),
+      );
+    }
+
     return TextButton(
       child: Text(S.of(context).agendaNextCreation),
       onPressed: () {
@@ -151,15 +180,6 @@ class MeetingViewControl extends ConsumerWidget {
         );
       },
     );
-  }        
-
-  Widget _deleteButton(BuildContext context, WidgetRef ref) {
-    return PermissionRequired(
-      neededPermissions: Permissions(deleteContent: true),
-      child: TextButton(
-        onPressed: () => deleteAgenda(context, ref),
-        child: Text(S.of(context).commonDelete),
-      ),
-    );
   }
+
 }
