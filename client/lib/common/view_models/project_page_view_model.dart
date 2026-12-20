@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qfqq/common/models/enums/id_selection_enum.dart';
+import 'package:qfqq/common/models/filters/project_filter.dart';
 import 'package:qfqq/common/models/project.dart';
 import 'package:qfqq/common/providers/projects_provider.dart';
 import 'package:qfqq/common/providers/users_provider.dart';
@@ -13,15 +14,13 @@ class ProjectPageViewModel extends ConsumerStatefulWidget {
   const ProjectPageViewModel({super.key, required this.builder});
 
   @override
-  ConsumerState<ProjectPageViewModel> createState() =>
-      ProjectPageViewModelState();
+  ConsumerState<ProjectPageViewModel> createState() => ProjectPageViewModelState();
 }
 
 class ProjectPageViewModelState extends ConsumerState<ProjectPageViewModel> {
   String searchQuery = '';
   bool isRefreshing = false;
-  int? userIdQuery;
-  ProjectStatus? statusQuery = ProjectStatus.inProgress;
+  ProjectFilter filters = ProjectFilter(status: ProjectStatus.inProgress);
 
   List<Project> get filteredProjects {
     var projects = ref.watch(projectsProvider);
@@ -38,19 +37,19 @@ class ProjectPageViewModelState extends ConsumerState<ProjectPageViewModel> {
           .toList();
     }
 
-    if (statusQuery != null) {
+    if (filters.status != null) {
       projects = projects
-          .where((project) => project.status == statusQuery)
+          .where((project) => project.status == filters.status)
           .toList();
     }
 
-    if (userIdQuery == IdSelection.noId.value) {
+    if (filters.supervisorId == IdSelection.noId.value) {
       projects = projects
           .where((project) => !isIdValid(project.supervisorId))
           .toList();
-    } else if (isIdValid(userIdQuery)) {
+    } else if (isIdValid(filters.supervisorId)) {
       projects = projects
-          .where((project) => project.supervisorId == userIdQuery)
+          .where((project) => project.supervisorId == filters.supervisorId)
           .toList();
     }
     return projects;
@@ -62,9 +61,7 @@ class ProjectPageViewModelState extends ConsumerState<ProjectPageViewModel> {
   }
 
   void onSearchQueryChanged(String value) => setState(() => searchQuery = value);
-  void onUserQueryChanged(int? value) => setState(() => userIdQuery = value);
-  void onStatusQueryChanged(ProjectStatus? value) =>
-      setState(() => statusQuery = value);
+  void onFiltersChanged(ProjectFilter value) => setState(() => filters = value);
 
   Future<void> refreshProjects() async {
     if (isRefreshing) return;

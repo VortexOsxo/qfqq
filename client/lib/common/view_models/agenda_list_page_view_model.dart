@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qfqq/common/models/enums/id_selection_enum.dart';
+import 'package:qfqq/common/models/filters/meeting_filter.dart';
 import 'package:qfqq/common/models/meeting_agenda.dart';
 import 'package:qfqq/common/models/project.dart';
 import 'package:qfqq/common/providers/meeting_agendas_provider.dart';
@@ -20,55 +21,40 @@ class AgendaListPageViewModel extends ConsumerStatefulWidget {
 
 class AgendaListPageViewModelState extends ConsumerState<AgendaListPageViewModel> {
   String searchQuery = '';
-  MeetingAgendaStatus? statusQuery;
-  int? projectIdQuery;
-  int? animatorIdQuery;
+  MeetingFilter filters = MeetingFilter();
   bool isRefreshing = false;
 
   List<MeetingAgenda> get filteredAgendas {
-    var agendas = ref.watch(meetingsAgendasProvider);
+    Iterable<MeetingAgenda> agendas = ref.watch(meetingsAgendasProvider);
 
     if (searchQuery.isNotEmpty) {
-      agendas =
-          agendas
+      agendas = agendas
               .where(
                 (agenda) =>
                     agenda.title.toLowerCase().contains(
                       searchQuery.toLowerCase(),
                     ) ||
                     agenda.number.toString().contains(searchQuery),
-              )
-              .toList();
+              );
     }
 
-    if (statusQuery != null) {
-      agendas =
-          agendas
-              .where((MeetingAgenda agenda) => agenda.status == statusQuery)
-              .toList();
+    if (filters.status != null) {
+      agendas = agendas.where((MeetingAgenda agenda) => agenda.status == filters.status);
     }
 
-    if (projectIdQuery == IdSelection.noId.value) {
-      agendas =
-          agendas.where((agenda) => !isIdValid(agenda.projectId)).toList();
-    } else if (isIdValid(projectIdQuery)) {
-      agendas =
-          agendas
-              .where((agenda) => agenda.projectId == projectIdQuery)
-              .toList();
+    if (filters.projectId == IdSelection.noId.value) {
+      agendas = agendas.where((agenda) => !isIdValid(agenda.projectId));
+    } else if (isIdValid(filters.projectId)) {
+      agendas = agendas.where((agenda) => agenda.projectId == filters.projectId);
     }
 
-    if (animatorIdQuery == IdSelection.noId.value) {
-      agendas =
-          agendas.where((agenda) => !isIdValid(agenda.animatorId)).toList();
-    } else if (isIdValid(animatorIdQuery)) {
-      agendas =
-          agendas
-              .where((agenda) => agenda.animatorId == animatorIdQuery)
-              .toList();
+    if (filters.animatorId == IdSelection.noId.value) {
+      agendas = agendas.where((agenda) => !isIdValid(agenda.animatorId));
+    } else if (isIdValid(filters.animatorId)) {
+      agendas = agendas.where((agenda) => agenda.animatorId == filters.animatorId);
     }
 
-    return agendas;
+    return agendas.toList();
   }
 
   List<Project> get projects => ref.watch(projectsProvider);
@@ -79,9 +65,7 @@ class AgendaListPageViewModelState extends ConsumerState<AgendaListPageViewModel
   }
 
   void onSearchQueryChanged(String value) => setState(() => searchQuery = value);
-  void onStatusQueryChanged(MeetingAgendaStatus? value) => setState(() => statusQuery = value);
-  void onProjectQueryChanged(int? value) => setState(() => projectIdQuery = value);
-  void onAnimatorQueryChanged(int? value) => setState(() => animatorIdQuery = value);
+  void onFiltersChanged(MeetingFilter value) => setState(() => filters = value);
 
   Future<void> refreshAgendas() async {
     if (isRefreshing) return;

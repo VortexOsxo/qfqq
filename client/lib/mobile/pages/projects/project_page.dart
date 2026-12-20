@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:qfqq/common/view_models/project_page_view_model.dart';
-import 'package:qfqq/common/widgets/dropdowns/project_status_dropdown_menu.dart';
-import 'package:qfqq/common/widgets/dropdowns/user_dropdown_menu.dart';
+import 'package:qfqq/common/widgets/filters/project_filter_widget.dart';
 import 'package:qfqq/common/widgets/projects/project_list_widget.dart';
-import 'package:qfqq/common/widgets/reusables/default_text_field.dart';
-import 'package:qfqq/generated/l10n.dart';
 import 'package:qfqq/mobile/widgets/filters/filter_container.dart';
 
 class ProjectPage extends StatelessWidget {
@@ -25,7 +22,10 @@ class _ProjectPageView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        _buildSearchSection(context),
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: FilterContainer(child: ProjectFilterWidget(vm: vm)),
+        ),
         Expanded(
           child: ProjectListWidget(
             projects: vm.filteredProjects,
@@ -37,36 +37,6 @@ class _ProjectPageView extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-
-  Widget _buildSearchSection(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: FilterContainer(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            DefaultTextField(
-              onChanged: vm.onSearchQueryChanged,
-              hintText: S.of(context).searchTitleIdHint,
-            ),
-            const SizedBox(height: 8),
-            ProjectStatusDropdownMenu(
-              initialStatus: vm.statusQuery,
-              valueChanged: vm.onStatusQueryChanged,
-              width: null
-            ),
-            const SizedBox(height: 8),
-            UserDropdownMenu(
-              initialUserId: vm.userIdQuery,
-              valueChanged: vm.onUserQueryChanged,
-              anyLabel: S.of(context).commonAllSupervisors,
-              width: null
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

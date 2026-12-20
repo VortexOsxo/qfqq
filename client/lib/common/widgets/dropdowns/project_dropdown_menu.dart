@@ -2,6 +2,7 @@ import 'dart:collection';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:qfqq/common/models/enums/id_selection_enum.dart';
 import 'package:qfqq/common/models/meeting_agenda.dart';
 import 'package:qfqq/common/providers/projects_provider.dart';
 import 'package:qfqq/common/utils/get_status_ui.dart';
@@ -12,12 +13,14 @@ class ProjectDropdownMenu extends ConsumerWidget {
   final int? initialProject;
   final ValueChanged<int?> valueChanged;
   final double? width;
+  final bool allowNull;
 
   const ProjectDropdownMenu({
     super.key,
     required this.initialProject,
     required this.valueChanged,
     this.width = 200,
+    this.allowNull = true,
   });
 
   String getStatusLabel(BuildContext context, MeetingAgendaStatus status) {
@@ -35,10 +38,11 @@ class ProjectDropdownMenu extends ConsumerWidget {
         value: null,
         label: S.of(context).agendaListAnyProject,
       ),
-      DropdownMenuEntry<int?>(
-        value: -1,
-        label: S.of(context).agendaListNoProject,
-      ),
+      if (allowNull)
+        DropdownMenuEntry<int?>(
+          value: IdSelection.noId.value,
+          label: S.of(context).agendaListNoProject,
+        ),
 
       ...projects.map(
         (project) => DropdownMenuEntry<int?>(
@@ -49,7 +53,10 @@ class ProjectDropdownMenu extends ConsumerWidget {
     ]);
     return DefaultDropdownMenu<int?>(
       entries: menuEntries,
-      initialSelection: initialProject,
+      initialSelection:
+          allowNull || initialProject != IdSelection.noId.value
+              ? initialProject
+              : null,
       onSelected: valueChanged,
       width: width,
     );

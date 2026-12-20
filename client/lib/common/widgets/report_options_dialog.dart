@@ -4,43 +4,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qfqq/common/models/decision.dart';
 import 'package:qfqq/common/models/configs/report_config.dart';
 import 'package:qfqq/common/models/configs/saved_report_config.dart';
-import 'package:qfqq/common/providers/projects_provider.dart';
+import 'package:qfqq/common/models/filters/decision_filter.dart';
 import 'package:qfqq/common/services/modal_service.dart';
 import 'package:qfqq/common/services/reports_service.dart';
-import 'package:qfqq/common/widgets/dropdowns/decision_status_dropdown_menu.dart';
+import 'package:qfqq/common/theme/styles.dart';
 import 'package:qfqq/common/widgets/dropdowns/default_dropdown_menu.dart';
-import 'package:qfqq/common/widgets/dropdowns/user_dropdown_menu.dart';
+import 'package:qfqq/common/widgets/filters/decision_filter_input.dart';
 import 'package:qfqq/generated/l10n.dart';
-
-class DecisionReportFilter {
-  final int? projectId;
-  final int? responsibleId;
-  final DecisionStatus? status;
-
-  const DecisionReportFilter({this.projectId, this.responsibleId, this.status});
-
-  bool get isEmpty =>
-      projectId == null && responsibleId == null && status == null;
-
-  int get activeCount {
-    var count = 0;
-    if (projectId != null) count++;
-    if (responsibleId != null) count++;
-    if (status != null) count++;
-    return count;
-  }
-
-  Map<String, String> toQueryParams() => {
-    if (projectId != null) 'projectId': projectId.toString(),
-    if (responsibleId != null) 'responsibleId': responsibleId.toString(),
-    if (status != null) 'status': status!.name,
-  };
-}
 
 class ReportDisplayOptions {
   final Set<int> columns;
   final bool showReviews;
-  final DecisionReportFilter filter;
+  final DecisionFilter filter;
 
   const ReportDisplayOptions({
     required this.columns,
@@ -56,7 +31,7 @@ class ReportOptionsDialog extends ConsumerStatefulWidget {
   final ReportConfig config;
   final Set<int> selectedColumns;
   final bool showReviews;
-  final DecisionReportFilter filter;
+  final DecisionFilter filter;
 
   const ReportOptionsDialog({
     super.key,
@@ -74,9 +49,9 @@ class ReportOptionsDialog extends ConsumerStatefulWidget {
 class _ReportOptionsDialogState extends ConsumerState<ReportOptionsDialog> {
   late Set<int> _columns;
   late bool _showReviews;
-  late int? _projectId;
-  late int? _responsibleId;
-  late DecisionStatus? _status;
+
+  late DecisionFilter _filter;
+
   final _nameController = TextEditingController();
   bool _showSaveInput = false;
   bool _isSaving = false;
@@ -89,9 +64,7 @@ class _ReportOptionsDialogState extends ConsumerState<ReportOptionsDialog> {
     super.initState();
     _columns = widget.selectedColumns.toSet();
     _showReviews = widget.showReviews;
-    _projectId = widget.filter.projectId;
-    _responsibleId = widget.filter.responsibleId;
-    _status = widget.filter.status;
+    _filter = widget.filter.copy();
     _savedConfigsFuture = _loadSavedConfigs();
   }
 
@@ -109,17 +82,6 @@ class _ReportOptionsDialogState extends ConsumerState<ReportOptionsDialog> {
       200.0,
       360.0,
     );
-    final projectEntries = <DropdownMenuEntry<int?>>[
-      DropdownMenuEntry<int?>(value: null, label: loc.agendaListAnyProject),
-      ...ref
-          .read(projectsProvider)
-          .map(
-            (project) => DropdownMenuEntry<int?>(
-              value: project.id,
-              label: '${loc.commonProject}: ${project.title}',
-            ),
-          ),
-    ];
 
     return AlertDialog(
       title: Text(loc.reportOptionsDialogTitle),
@@ -137,59 +99,20 @@ class _ReportOptionsDialogState extends ConsumerState<ReportOptionsDialog> {
                 _buildSavedConfigSelector(loc, theme, dropdownWidth),
                 const SizedBox(height: 16),
                 if (widget.config.hasFilter) ...[
-                  _buildSectionHeading(
-                    loc.commonFilters,
-                    Icons.filter_list,
-                    theme,
+                  DecisionFilterInput(
+                    key: ValueKey((_filter.projectId, _filter.responsibleId, _filter.status)),
+                    filters: _filter,
+                    showStatusFilter: widget.config.hasStatusFilter,
+                    showResponsibleFilter: widget.config.hasResponsibleFilter,
+                    showProjectFilter: widget.config.hasProjectFilter,
+                    allowNull: false
                   ),
-                  if (widget.config.hasStatusFilter) ...[
-                    Text(
-                      loc.attributeStatus,
-                      style: theme.textTheme.labelLarge,
-                    ),
-                    const SizedBox(height: 6),
-                    DecisionStatusDropdownMenu(
-                      key: ValueKey('status-$_status'),
-                      initialStatus: _status,
-                      width: dropdownWidth,
-                      valueChanged: (value) => setState(() => _status = value),
-                    ),
-                    const SizedBox(height: 14),
-                  ],
-                  if (widget.config.hasResponsibleFilter) ...[
-                    Text(
-                      loc.decisionListResponsible,
-                      style: theme.textTheme.labelLarge,
-                    ),
-                    const SizedBox(height: 6),
-                    UserDropdownMenu(
-                      key: ValueKey('responsible-$_responsibleId'),
-                      initialUserId: _responsibleId,
-                      anyLabel: loc.decisionListAnyResponsible,
-                      width: dropdownWidth,
-                      valueChanged:
-                          (value) => setState(() => _responsibleId = value),
-                    ),
-                    const SizedBox(height: 14),
-                  ],
-                  if (widget.config.hasProjectFilter) ...[
-                    Text(loc.commonProject, style: theme.textTheme.labelLarge),
-                    const SizedBox(height: 6),
-                    DefaultDropdownMenu<int?>(
-                      key: ValueKey('project-$_projectId'),
-                      initialSelection: _projectId,
-                      width: dropdownWidth,
-                      onSelected: (value) => setState(() => _projectId = value),
-                      entries: projectEntries,
-                    ),
-                  ],
-                  const SizedBox(height: 20),
                   const Divider(),
                   const SizedBox(height: 12),
                 ],
                 if (widget.config.availableColumns.isNotEmpty ||
                     widget.config.hasComments) ...[
-                  _buildSectionHeading(
+                  buildSectionHeading(
                     loc.reportOptionsTitle,
                     Icons.view_column_outlined,
                     theme,
@@ -253,14 +176,9 @@ class _ReportOptionsDialogState extends ConsumerState<ReportOptionsDialog> {
     );
   }
 
-  DecisionReportFilter get _currentFilter => DecisionReportFilter(
-    projectId: _projectId,
-    responsibleId: _responsibleId,
-    status: _status,
-  );
+  DecisionFilter get _currentFilter => _filter.copy();
 
-  Future<List<SavedReportConfig>> _loadSavedConfigs() =>
-      ref.read(reportsServiceProvider).getReportConfigs();
+  Future<List<SavedReportConfig>> _loadSavedConfigs() => ref.read(reportsServiceProvider).getReportConfigs();
 
   Widget _buildSavedConfigSelector(
     S loc,
@@ -270,7 +188,7 @@ class _ReportOptionsDialogState extends ConsumerState<ReportOptionsDialog> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _buildSectionHeading(
+        buildSectionHeading(
           loc.reportConfigOpen,
           Icons.folder_open_outlined,
           theme,
@@ -377,21 +295,25 @@ class _ReportOptionsDialogState extends ConsumerState<ReportOptionsDialog> {
   void _applySavedConfig(SavedReportConfig config) {
     setState(() {
       _selectedSavedConfigId = config.id;
-      _columns =
-          config.columns.where(widget.config.availableColumns.contains).toSet();
+      _columns = config.columns.where(widget.config.availableColumns.contains).toSet();
       _showReviews = config.showReviews;
-      _projectId =
+      final projectId =
           widget.config.hasProjectFilter
               ? _parseFilterId(config.filters['projectId'])
               : null;
-      _responsibleId =
+      final responsibleId =
           widget.config.hasResponsibleFilter
               ? _parseFilterId(config.filters['responsibleId'])
               : null;
-      _status =
+      final status =
           widget.config.hasStatusFilter
               ? _parseStatus(config.filters['status'])
               : null;
+      _filter = DecisionFilter(
+        projectId: projectId,
+        responsibleId: responsibleId,
+        status: status,
+      );
     });
   }
 
@@ -447,9 +369,7 @@ class _ReportOptionsDialogState extends ConsumerState<ReportOptionsDialog> {
 
   void _reset() {
     setState(() {
-      _projectId = null;
-      _responsibleId = null;
-      _status = null;
+      _filter = DecisionFilter();
       _columns = widget.config.availableColumns.toSet();
       _showReviews = true;
       _selectedSavedConfigId = null;
@@ -528,24 +448,6 @@ class _ReportOptionsDialogState extends ConsumerState<ReportOptionsDialog> {
         ),
       );
     }
-  }
-
-  Widget _buildSectionHeading(String title, IconData icon, ThemeData theme) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Row(
-        children: [
-          Icon(icon, size: 20, color: theme.colorScheme.primary),
-          const SizedBox(width: 8),
-          Text(
-            title,
-            style: theme.textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
-    );
   }
 
   String _columnLabel(S loc, int column) => switch (column) {
