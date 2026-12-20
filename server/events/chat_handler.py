@@ -72,5 +72,6 @@ class ChatHandler:
 
     def _leave(self):
         if self.userId is not None:
-            self.users.pop(self.userId, None)
+            if self.users.get(self.userId) is self.websocket:
+                self.users.pop(self.userId, None)
             self.userId = None

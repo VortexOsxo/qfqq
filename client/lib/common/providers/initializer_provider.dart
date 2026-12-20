@@ -8,6 +8,7 @@ import 'package:qfqq/common/providers/roles_provider.dart';
 import 'package:qfqq/common/providers/users_provider.dart';
 import 'package:qfqq/common/providers/users_roles_provider.dart';
 import 'package:qfqq/common/services/push_notification_service.dart';
+import 'package:qfqq/common/services/sockets/web_socket_service.dart';
 import 'package:qfqq/common/utils/platform.dart';
 
 final initializationProvider = Provider<int>((ref) {
@@ -24,7 +25,7 @@ final initializationProvider = Provider<int>((ref) {
     ref.read(pushNotificationServiceProvider);
   }
 
-  ref.read(initializeChatWebsocketHandlerProvider);
+  WebSocketService.ref = ref;
 
   return 0;
 });

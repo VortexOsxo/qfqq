@@ -7,7 +7,7 @@ import 'package:qfqq/common/providers/navigator_key.dart';
 import 'package:qfqq/common/services/auth_service.dart';
 import 'package:qfqq/common/services/decisions_service.dart';
 import 'package:qfqq/common/services/qfqq_http_client.dart';
-import 'package:qfqq/common/services/web_socket_service.dart';
+import 'package:qfqq/common/services/sockets/web_socket_service.dart';
 import 'package:qfqq/common/utils/is_id_valid.dart';
 import 'package:qfqq/common/widgets/modal/meeting_review_modal.dart';
 
@@ -153,9 +153,9 @@ class MeetingAgendaService extends StateNotifier<List<MeetingAgenda>> {
 
   Future<void> refreshMeetingAgendas() => _loadMeetingAgendas();
 
-  Future<String> getMeetingCode(int meetingId) async {
+  Future<String> getMeetingCode() async {
     final response = await _http.get(
-      _http.getUri('meeting-agendas/$meetingId/code'),
+      _http.getUri('meeting-agendas/$_currentMeeting/code'),
       headers: {'Content-Type': 'application/json'},
     );
     return response.body;
@@ -163,16 +163,13 @@ class MeetingAgendaService extends StateNotifier<List<MeetingAgenda>> {
 
   // TODO: Listen even if the meeting isn't started (we need to know when it starts)
   Future<void> joinMeeting(int meetingId) async {
-    final code = await getMeetingCode(meetingId);
     _currentMeeting = meetingId;
-    WebSocketService.registerHandler("meeting", _handler);
-    WebSocketService.send("meeting", "join", {"code": code});
+    WebSocketService.activateHandler("meeting");
   }
 
   Future<void> leaveMeeting(int meetingId) async {
-    WebSocketService.send("meeting", "leave", {});
-    WebSocketService.unregisterHandler("meeting");
     _currentMeeting = -1;
+    WebSocketService.deactivateHandler("meeting");
   }
 
   Future<void> addReview(int meetingId, MeetingReview review) async {
@@ -200,20 +197,13 @@ class MeetingAgendaService extends StateNotifier<List<MeetingAgenda>> {
         .toList();
   }
 
-  void _handler(dynamic event) {
-    if (event["type"] == "decision") {
-      _reloadDecisions(_currentMeeting);
-    } else if (event["type"] == "start") {
-      onMeetingStatusUpdated(_currentMeeting, MeetingAgendaStatus.ongoing);
-    } else if (event["type"] == "end") {
-      onMeetingStatusUpdated(_currentMeeting, MeetingAgendaStatus.completed);
-      _showEndMeetingReview();
-    }
+  void onMeetingStart() {
+    onMeetingStatusUpdated(_currentMeeting, MeetingAgendaStatus.ongoing);
   }
 
-  void _reloadDecisions(int meetingId) async {
-    decisionsService
-        .reload(); // TODO: Optimize, we don't want to reload all decisions, only the one we need to
+  void onMeetingEnd() {
+    onMeetingStatusUpdated(_currentMeeting, MeetingAgendaStatus.completed);
+    _showEndMeetingReview();
   }
 
   void _showEndMeetingReview() {
