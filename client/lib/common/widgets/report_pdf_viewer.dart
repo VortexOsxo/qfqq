@@ -1,15 +1,14 @@
-export 'report_options_dialog.dart' show DecisionReportFilter;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qfqq/common/models/configs/report_config.dart';
+import 'package:qfqq/common/models/filters/decision_filter.dart';
 import 'package:qfqq/common/widgets/pdf_viewer_widget.dart';
 import 'package:qfqq/common/widgets/report_options_dialog.dart';
 import 'package:qfqq/generated/l10n.dart';
 
 class ReportPdfViewer extends ConsumerStatefulWidget {
   final ReportConfig config;
-  final void Function(DecisionReportFilter filter)? onFilterApplied;
+  final void Function(DecisionFilter filter)? onFilterApplied;
 
   const ReportPdfViewer({
     super.key,
@@ -24,7 +23,7 @@ class ReportPdfViewer extends ConsumerStatefulWidget {
 class _ReportPdfViewerState extends ConsumerState<ReportPdfViewer> {
   bool _showComments = true;
   late Set<int> _selectedColumns;
-  DecisionReportFilter _appliedFilter = const DecisionReportFilter();
+  DecisionFilter _appliedFilter = DecisionFilter();
 
   @override
   void initState() {

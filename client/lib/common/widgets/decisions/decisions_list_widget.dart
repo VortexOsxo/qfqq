@@ -1,13 +1,13 @@
-import 'dart:collection';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qfqq/common/models/decision.dart';
 import 'package:qfqq/common/models/enums/id_selection_enum.dart';
+import 'package:qfqq/common/models/filters/decision_filter.dart';
 import 'package:qfqq/common/providers/decisions_provider.dart';
-import 'package:qfqq/common/providers/projects_provider.dart';
 import 'package:qfqq/common/providers/users_provider.dart';
 import 'package:qfqq/common/templates/card_template.dart';
+import 'package:qfqq/common/widgets/filters/filter_modal_template.dart';
 import 'package:qfqq/common/theme/styles.dart';
 import 'package:qfqq/common/utils/fromatting.dart';
 import 'package:qfqq/common/utils/get_status_ui.dart';
@@ -15,12 +15,10 @@ import 'package:qfqq/common/utils/is_id_valid.dart';
 import 'package:qfqq/common/utils/platform.dart';
 import 'package:qfqq/common/utils/text.dart';
 import 'package:qfqq/common/widgets/empty_list_widget.dart';
+import 'package:qfqq/common/widgets/filters/decision_filter_input.dart';
 import 'package:qfqq/common/widgets/icon_status_chip.dart';
 import 'package:qfqq/common/widgets/navigation/navigation_arrow_icon.dart';
 import 'package:qfqq/common/widgets/projects/project_clickable_text_widget.dart';
-import 'package:qfqq/common/widgets/dropdowns/decision_status_dropdown_menu.dart';
-import 'package:qfqq/common/widgets/dropdowns/default_dropdown_menu.dart';
-import 'package:qfqq/common/widgets/dropdowns/user_dropdown_menu.dart';
 import 'package:qfqq/common/widgets/reusables/default_text_field.dart';
 import 'package:qfqq/desktop/widgets/filters/filter_container.dart' as desktop_filter;
 import 'package:qfqq/mobile/widgets/filters/filter_container.dart' as mobile_filter;
@@ -47,9 +45,7 @@ class DecisionsListWidget extends ConsumerStatefulWidget {
 class _DecisionsListPageState extends ConsumerState<DecisionsListWidget> {
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
-  int? _selectedProjectId;
-  int? _selectedResponsibleId;
-  DecisionStatus? _selectedStatus;
+  DecisionFilter filters = DecisionFilter();
 
   @override
   void dispose() {
@@ -58,54 +54,40 @@ class _DecisionsListPageState extends ConsumerState<DecisionsListWidget> {
   }
 
   List<Decision> _getFilteredDecisions() {
-    var decisions = ref.watch(decisionsProvider);
+    Iterable<Decision> decisions = ref.watch(decisionsProvider);
 
     if (_searchQuery.isNotEmpty) {
-      decisions =
-          decisions
+      decisions = decisions
               .where(
                 (decision) =>
                     decision.description.toLowerCase().contains(
                       _searchQuery.toLowerCase(),
                     ) ||
                     decision.number.toString().contains(_searchQuery),
-              )
-              .toList();
+              );
     }
 
-    if (_selectedStatus != null) {
-      decisions =
-          decisions
-              .where((decision) => decision.status == _selectedStatus)
-              .toList();
+    if (filters.status != null) {
+      decisions = decisions.where((decision) => decision.status == filters.status);
     }
 
-    if (isIdValid(_selectedProjectId) && widget.isProjectFilterEnabled) {
-      decisions =
-          decisions
-              .where((decision) => decision.projectId == _selectedProjectId)
-              .toList();
+    if (widget.isProjectFilterEnabled) {
+      if (filters.projectId == IdSelection.noId.value) {
+        decisions = decisions.where((decision) => !isIdValid(decision.projectId));
+      } else if (isIdValid(filters.projectId)) {
+        decisions = decisions .where((decision) => decision.projectId == filters.projectId);
+      }
     }
 
-    if (_selectedResponsibleId == IdSelection.noId.value) {
-      decisions =
-          decisions
-              .where((decision) => !isIdValid(decision.responsibleId))
-              .toList();
-    } else if (isIdValid(_selectedResponsibleId)) {
-      decisions =
-          decisions
-              .where(
-                (decision) => decision.responsibleId == _selectedResponsibleId,
-              )
-              .toList();
+    if (isIdValid(filters.responsibleId)) {
+      decisions = decisions.where((decision) => decision.responsibleId == filters.responsibleId);
     }
 
     if (widget.filterFunction != null) {
-      decisions = decisions.where(widget.filterFunction!).toList();
+      decisions = decisions.where(widget.filterFunction!);
     }
 
-    return decisions;
+    return decisions.toList();
   }
 
   @override
@@ -121,55 +103,54 @@ class _DecisionsListPageState extends ConsumerState<DecisionsListWidget> {
   }
 
   Widget _buildSearchAndFilterSection(BuildContext context, WidgetRef ref) {
-    final decisionDropdown = DecisionStatusDropdownMenu(
-      initialStatus: _selectedStatus,
-      valueChanged: (value) {
-        setState(() => _selectedStatus = value);
-      },
-      width: isDesktop ? 200 : null
-    );
+    final loc = S.of(context);
+    final colorScheme = Theme.of(context).colorScheme;
 
-    final userDropdown = UserDropdownMenu(
-      initialUserId: _selectedResponsibleId,
-      valueChanged: (value) {
-        setState(() => _selectedResponsibleId = value);
-      },
-      anyLabel: S.of(context).decisionListAnyResponsible,
-      width: isDesktop ? 200 : null
-    );
-
-    final filters = Padding(
+    final options = Padding(
       padding: const EdgeInsets.all(8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          DefaultTextField(
-            controller: _searchController,
-            onChanged: (value) => setState(() => _searchQuery = value),
-            hintText: S.of(context).searchDescriptionIdHint,
-          ),
-          SizedBox(height: 8),
-          if (isDesktop)
-            Row(
-              spacing: 8,
-              children: [
-                decisionDropdown,
-                userDropdown,
-                if (widget.isProjectFilterEnabled)
-                  _buildProjectFilterDropdown(context, ref),
-              ],
-            )
-          else
-            Column(
-              spacing: 8,
-              children: [
-                decisionDropdown,
-                userDropdown,
-                if (widget.isProjectFilterEnabled)
-                  _buildProjectFilterDropdown(context, ref),
-              ],
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: DefaultTextField(
+                controller: _searchController,
+                onChanged: (value) => setState(() => _searchQuery = value),
+                hintText: loc.searchDescriptionIdHint,
+              ),
             ),
-        ],
+            SizedBox(width: 8),
+            AspectRatio(
+              aspectRatio: 1,
+              child: IconButton.filled(
+                style: IconButton.styleFrom(
+                  backgroundColor: colorScheme.primary,
+                  foregroundColor: colorScheme.onPrimary,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                ),
+                tooltip: loc.commonFilters,
+                onPressed: () async {
+                  final result = await showDialog<DecisionFilter>(
+                    context: context,
+                    builder: (context) => FilterModalTemplate<DecisionFilter>(
+                      filters: filters,
+                      builder: (context, filters) => DecisionFilterInput(
+                        filters: filters,
+                        showProjectFilter: widget.isProjectFilterEnabled,
+                      ),
+                    ),
+                  );
+                  if (result != null) setState(() => filters = result);
+                },
+                icon: Badge(
+                  isLabelVisible: !filters.isEmpty,
+                  label: Text(filters.activeCount.toString()),
+                  child: const Icon(Icons.manage_search),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
 
@@ -177,36 +158,8 @@ class _DecisionsListPageState extends ConsumerState<DecisionsListWidget> {
       padding: const EdgeInsets.only(right: 16, left: 16, bottom: 16),
       child:
           platformType == PlatformType.mobile
-              ? mobile_filter.FilterContainer(child: filters)
-              : desktop_filter.FilterContainer(child: filters),
-    );
-  }
-
-  Widget _buildProjectFilterDropdown(BuildContext context, WidgetRef ref) {
-    var projects = ref.watch(projectsProvider);
-
-    final List<DropdownMenuEntry<int?>> menuEntries = UnmodifiableListView([
-      DropdownMenuEntry<int?>(
-        value: null,
-        label: S.of(context).agendaListAnyProject,
-      ),
-      ...projects.map(
-        (project) => DropdownMenuEntry<int?>(
-          value: project.id,
-          label: '${S.of(context).commonProject}: ${project.title}',
-        ),
-      ),
-    ]);
-
-    return DefaultDropdownMenu<int?>(
-      initialSelection: _selectedProjectId,
-      onSelected: (int? value) {
-        setState(() {
-          _selectedProjectId = value;
-        });
-      },
-      entries: menuEntries,
-      width: isDesktop ? 200 : null
+              ? mobile_filter.FilterContainer(child: options)
+              : desktop_filter.FilterContainer(child: options),
     );
   }
 
@@ -272,10 +225,7 @@ class _DecisionsListPageState extends ConsumerState<DecisionsListWidget> {
               return Row(
                 children: [
                   SizedBox(width: widget.showDetails ? 16 : 8),
-                  SizedBox(
-                    width: 40,
-                    child: Text(decision.number.toString()),
-                  ),
+                  SizedBox(width: 40, child: Text(decision.number.toString())),
                   Expanded(flex: 3, child: listText(decision.description)),
                   SizedBox(
                     width: 100,
