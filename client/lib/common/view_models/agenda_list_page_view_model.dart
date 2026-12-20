@@ -8,7 +8,10 @@ import 'package:qfqq/common/models/project.dart';
 import 'package:qfqq/common/providers/meeting_agendas_provider.dart';
 import 'package:qfqq/common/providers/projects_provider.dart';
 import 'package:qfqq/common/providers/users_provider.dart';
+import 'package:qfqq/common/utils/date.dart';
 import 'package:qfqq/common/utils/is_id_valid.dart';
+
+enum AgendaSort { dateDescending, dateAscending, numberAscending, numberDescending }
 
 class AgendaListPageViewModel extends ConsumerStatefulWidget {
   final Widget Function(AgendaListPageViewModelState vm) builder;
@@ -22,6 +25,7 @@ class AgendaListPageViewModel extends ConsumerStatefulWidget {
 class AgendaListPageViewModelState extends ConsumerState<AgendaListPageViewModel> {
   String searchQuery = '';
   MeetingFilter filters = MeetingFilter();
+  AgendaSort sort = AgendaSort.dateDescending;
   bool isRefreshing = false;
 
   List<MeetingAgenda> get filteredAgendas {
@@ -54,7 +58,20 @@ class AgendaListPageViewModelState extends ConsumerState<AgendaListPageViewModel
       agendas = agendas.where((agenda) => agenda.animatorId == filters.animatorId);
     }
 
-    return agendas.toList();
+    final result = agendas.toList();
+    result.sort((a, b) {
+      switch (sort) {
+        case AgendaSort.dateDescending:
+          return compareDates(a.meetingDate, b.meetingDate, descending: true);
+        case AgendaSort.dateAscending:
+          return compareDates(a.meetingDate, b.meetingDate, descending: false);
+        case AgendaSort.numberAscending:
+          return a.number.compareTo(b.number);
+        case AgendaSort.numberDescending:
+          return b.number.compareTo(a.number);
+      }
+    });
+    return result;
   }
 
   List<Project> get projects => ref.watch(projectsProvider);
@@ -66,6 +83,7 @@ class AgendaListPageViewModelState extends ConsumerState<AgendaListPageViewModel
 
   void onSearchQueryChanged(String value) => setState(() => searchQuery = value);
   void onFiltersChanged(MeetingFilter value) => setState(() => filters = value);
+  void onSortChanged(AgendaSort value) => setState(() => sort = value);
 
   Future<void> refreshAgendas() async {
     if (isRefreshing) return;

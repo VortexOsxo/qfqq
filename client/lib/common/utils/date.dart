@@ -13,3 +13,9 @@ bool isDateBeforeToday(DateTime? date) {
 DateTime minDate(DateTime a, DateTime b) {
   return a.isBefore(b) ? a : b;
 }
+
+int compareDates(DateTime? a, DateTime? b, {required bool descending}) {
+  if (a == null) return b == null ? 0 : 1;
+  if (b == null) return -1;
+  return descending ? b.compareTo(a) : a.compareTo(b);
+}

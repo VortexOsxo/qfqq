@@ -9,6 +9,7 @@ import 'package:qfqq/common/providers/users_provider.dart';
 import 'package:qfqq/common/templates/card_template.dart';
 import 'package:qfqq/common/widgets/filters/filter_modal_template.dart';
 import 'package:qfqq/common/theme/styles.dart';
+import 'package:qfqq/common/utils/date.dart';
 import 'package:qfqq/common/utils/fromatting.dart';
 import 'package:qfqq/common/utils/get_status_ui.dart';
 import 'package:qfqq/common/utils/is_id_valid.dart';
@@ -20,10 +21,21 @@ import 'package:qfqq/common/widgets/icon_status_chip.dart';
 import 'package:qfqq/common/widgets/navigation/navigation_arrow_icon.dart';
 import 'package:qfqq/common/widgets/projects/project_clickable_text_widget.dart';
 import 'package:qfqq/common/widgets/reusables/default_text_field.dart';
+import 'package:qfqq/common/widgets/sorts/sort_modal_template.dart';
 import 'package:qfqq/desktop/widgets/filters/filter_container.dart' as desktop_filter;
 import 'package:qfqq/mobile/widgets/filters/filter_container.dart' as mobile_filter;
 import 'package:qfqq/common/widgets/status_chip.dart';
 import 'package:qfqq/generated/l10n.dart';
+
+enum _DecisionSort {
+  defaultOrder,
+  dueDateAscending,
+  dueDateDescending,
+  numberAscending,
+  numberDescending,
+  completedDateAscending,
+  completedDateDescending,
+}
 
 class DecisionsListWidget extends ConsumerStatefulWidget {
   final bool isProjectFilterEnabled;
@@ -46,6 +58,7 @@ class _DecisionsListPageState extends ConsumerState<DecisionsListWidget> {
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
   DecisionFilter filters = DecisionFilter();
+  _DecisionSort _sort = _DecisionSort.defaultOrder;
 
   @override
   void dispose() {
@@ -87,7 +100,28 @@ class _DecisionsListPageState extends ConsumerState<DecisionsListWidget> {
       decisions = decisions.where(widget.filterFunction!);
     }
 
-    return decisions.toList();
+    final result = decisions.toList();
+    if (_sort != _DecisionSort.defaultOrder) {
+      result.sort((a, b) {
+        switch (_sort) {
+          case _DecisionSort.defaultOrder:
+            return 0;
+          case _DecisionSort.dueDateAscending:
+            return compareDates(a.dueDate, b.dueDate, descending: false);
+          case _DecisionSort.dueDateDescending:
+            return compareDates(a.dueDate, b.dueDate, descending: true);
+          case _DecisionSort.numberAscending:
+            return a.number.compareTo(b.number);
+          case _DecisionSort.numberDescending:
+            return b.number.compareTo(a.number);
+          case _DecisionSort.completedDateAscending:
+            return compareDates(a.completedDate, b.completedDate, descending: false);
+          case _DecisionSort.completedDateDescending:
+            return compareDates(a.completedDate, b.completedDate, descending: true);
+        }
+      });
+    }
+    return result;
   }
 
   @override
@@ -105,6 +139,11 @@ class _DecisionsListPageState extends ConsumerState<DecisionsListWidget> {
   Widget _buildSearchAndFilterSection(BuildContext context, WidgetRef ref) {
     final loc = S.of(context);
     final colorScheme = Theme.of(context).colorScheme;
+    final buttonStyle = IconButton.styleFrom(
+      backgroundColor: colorScheme.primary,
+      foregroundColor: colorScheme.onPrimary,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+    );
 
     final options = Padding(
       padding: const EdgeInsets.all(8),
@@ -123,11 +162,7 @@ class _DecisionsListPageState extends ConsumerState<DecisionsListWidget> {
             AspectRatio(
               aspectRatio: 1,
               child: IconButton.filled(
-                style: IconButton.styleFrom(
-                  backgroundColor: colorScheme.primary,
-                  foregroundColor: colorScheme.onPrimary,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-                ),
+                style: buttonStyle,
                 tooltip: loc.commonFilters,
                 onPressed: () async {
                   final result = await showDialog<DecisionFilter>(
@@ -147,6 +182,54 @@ class _DecisionsListPageState extends ConsumerState<DecisionsListWidget> {
                   label: Text(filters.activeCount.toString()),
                   child: const Icon(Icons.manage_search),
                 ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            AspectRatio(
+              aspectRatio: 1,
+              child: IconButton.filled(
+                style: buttonStyle,
+                tooltip: loc.decisionSort,
+                onPressed: () async {
+                  final result = await showDialog<_DecisionSort>(
+                    context: context,
+                    builder:
+                        (context) => SortModalTemplate<_DecisionSort>(
+                          title: loc.decisionSort,
+                          initialSort: _sort,
+                          defaultSort: _DecisionSort.defaultOrder,
+                          options: [
+                            (_DecisionSort.defaultOrder, loc.decisionSortDefault),
+                            (
+                              _DecisionSort.dueDateAscending,
+                              loc.decisionSortDueDateAscending,
+                            ),
+                            (
+                              _DecisionSort.dueDateDescending,
+                              loc.decisionSortDueDateDescending,
+                            ),
+                            (
+                              _DecisionSort.numberAscending,
+                              loc.agendaSortNumberAscending,
+                            ),
+                            (
+                              _DecisionSort.numberDescending,
+                              loc.agendaSortNumberDescending,
+                            ),
+                            (
+                              _DecisionSort.completedDateAscending,
+                              loc.decisionSortCompletedDateAscending,
+                            ),
+                            (
+                              _DecisionSort.completedDateDescending,
+                              loc.decisionSortCompletedDateDescending,
+                            ),
+                          ],
+                        ),
+                  );
+                  if (result != null && mounted) setState(() => _sort = result);
+                },
+                icon: const Icon(Icons.sort),
               ),
             ),
           ],
