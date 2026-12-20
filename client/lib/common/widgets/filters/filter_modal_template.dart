@@ -15,6 +15,7 @@ class FilterModalTemplate<T extends FilterModel<T>> extends StatelessWidget {
 
     return AlertDialog(
       content: SizedBox(width: 360, child: builder(context, filters)),
+      scrollable: true,
       actions: [
         TextButton(
           onPressed: () => Navigator.pop<T>(context, filters.empty()),
