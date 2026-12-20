@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qfqq/common/models/chat_message.dart';
 import 'package:qfqq/common/models/enums/id_selection_enum.dart';
 import 'package:qfqq/common/services/qfqq_http_client.dart';
-import 'package:qfqq/common/services/web_socket_service.dart';
+import 'package:qfqq/common/services/sockets/web_socket_service.dart';
 import 'package:qfqq/common/utils/is_id_valid.dart';
 
 class ChatMessagesState {
@@ -77,6 +77,10 @@ class ChatMessagesService extends StateNotifier<ChatMessagesState> {
     );
     if (response.statusCode == 201) {
       WebSocketService.send('chat', 'sendMessage', {'chatId': chatId});
+    }
+    if (!mounted) return response.statusCode;
+
+    if (response.statusCode == 201) {
       final createdMsg = ChatMessage.fromJson(jsonDecode(response.body));
       final updatedMessages =
           state.messages
@@ -99,13 +103,13 @@ class ChatMessagesService extends StateNotifier<ChatMessagesState> {
     return response.statusCode;
   }
 
-  void onMessageReceived() async {
+  Future<void> onMessageReceived() async {
     final uri = _http
         .getUri('chats/$chatId/messages/unseen')
         .replace(queryParameters: {'limit': '$_unseenMessagesLimit'});
 
     final response = await _http.get(uri);
-    if (response.statusCode != 200) return;
+    if (!mounted || response.statusCode != 200) return;
 
     final body = jsonDecode(response.body);
     final messages = body['messages'] as List<dynamic>;
@@ -114,7 +118,7 @@ class ChatMessagesService extends StateNotifier<ChatMessagesState> {
     final newLastSeen = body['lastSeen'] != null ? LastMessageSeen.fromJson(body['lastSeen']) : null;
 
     if (newMessages.length == _unseenMessagesLimit) {
-      state = state.copyWith(messages: newMessages, lastSeen: newLastSeen);
+      state = state.copyWith(messages: newMessages, lastSeen: newLastSeen, hasMore: true);
       return;
     }
 
@@ -134,6 +138,11 @@ class ChatMessagesService extends StateNotifier<ChatMessagesState> {
       if (foundLastSeen && removedAllUnverified) break;
 
       index += 1;
+    }
+
+    if (newLastSeen != null && !foundLastSeen) {
+      await _load();
+      return;
     }
 
     final keptMessages = [...newMessages, ...currentMessages.sublist(index)];
@@ -191,19 +200,20 @@ class ChatMessagesService extends StateNotifier<ChatMessagesState> {
     state = state.copyWith(lastSeen: LastMessageSeen(messageId: messageId, sentAt: DateTime.now()));
   }
 
-  void _load() async {
+  Future<void> _load() async {
     final messagesUri = _http
         .getUri('chats/$chatId/messages')
         .replace(queryParameters: {'limit': '${pageSize + 1}'});
 
     final messagesResponse = await _http.get(messagesUri);
-    if (messagesResponse.statusCode != 200) return;
+    if (!mounted || messagesResponse.statusCode != 200) return;
 
     final data = jsonDecode(messagesResponse.body) as List<dynamic>;
     final messages = data.map((item) => ChatMessage.fromJson(item)).take(pageSize).toList();
 
     final lastUri = _http.getUri('chats/$chatId/participants/me/last-seen');
     final lastResponse = await _http.get(lastUri);
+    if (!mounted) return;
 
     LastMessageSeen? last;
     if (lastResponse.statusCode == 200) {

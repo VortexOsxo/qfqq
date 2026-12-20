@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qfqq/common/models/chat.dart';
 import 'package:qfqq/common/services/auth_service.dart';
 import 'package:qfqq/common/services/qfqq_http_client.dart';
-import 'package:qfqq/common/services/web_socket_service.dart';
+import 'package:qfqq/common/services/sockets/web_socket_service.dart';
 
 class ChatService extends StateNotifier<List<Chat>> {
   final QfqqHttpClient _http;
@@ -14,12 +14,6 @@ class ChatService extends StateNotifier<List<Chat>> {
     auth.disconnectionNotifier.subscribe((_) => _clearChats());
 
     if (auth.isAuthenticated()) loadChats();
-  }
-
-  @override
-  void dispose() {
-    WebSocketService.unregisterHandler('chat');
-    super.dispose();
   }
 
   void _clearChats() => state = [];

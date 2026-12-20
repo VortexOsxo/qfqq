@@ -4,7 +4,7 @@ import 'package:qfqq/common/models/decision.dart';
 import 'package:qfqq/common/models/errors/decision_errors.dart';
 import 'package:qfqq/common/services/auth_service.dart';
 import 'package:qfqq/common/services/qfqq_http_client.dart';
-import 'package:qfqq/common/services/web_socket_service.dart';
+import 'package:qfqq/common/services/sockets/web_socket_service.dart';
 
 class DecisionsService extends StateNotifier<List<Decision>> {
   final QfqqHttpClient _http;

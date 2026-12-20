@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qfqq/common/providers/initializer_provider.dart';
 import 'package:qfqq/common/providers/router_provider.dart';
 import 'package:qfqq/common/services/auth_service.dart';
-import 'package:qfqq/common/services/web_socket_service.dart';
+import 'package:qfqq/common/services/sockets/web_socket_service.dart';
 import 'package:qfqq/common/utils/platform.dart';
 import 'package:qfqq/desktop/desktop_app.dart';
 import 'package:qfqq/firebase_options.dart';
@@ -17,10 +17,14 @@ void main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
-  WebSocketService.connect();
-
   final container = ProviderContainer();
   container.read(initializationProvider);
+
+  WebSocketService.connect();
+  AppLifecycleListener(
+    onPause: WebSocketService.pause,
+    onResume: WebSocketService.resume,
+  );
 
   try {
     final restored = await container.read(authStateProvider.notifier).refresh();
