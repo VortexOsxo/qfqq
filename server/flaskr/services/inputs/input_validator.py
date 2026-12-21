@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from decimal import Decimal
 from typing import Callable, Optional, get_args
 import re
 
@@ -47,6 +48,26 @@ class StringValidator(InputValidator):
             return InputError.MinLengthExceeded
         
         return InputError.NoError
+
+
+class NotificationOffsetValidator(StringValidator):
+    MAX_SECONDS = 31 * 24 * 60 * 60
+    _offset_pattern = re.compile(r"([0-9]+(?:\.[0-9]{1,6})?) seconds")
+
+    def __init__(self):
+        super().__init__(max_length=128)
+
+    def validate(self, value) -> InputError:
+        if (error := super().validate(value)) != InputError.NoError:
+            return error
+
+        match = self._offset_pattern.fullmatch(value)
+        if match is None:
+            return InputError.InvalidFormat
+        if Decimal(match.group(1)) > self.MAX_SECONDS:
+            return InputError.OutOfRange
+        return InputError.NoError
+
 
 class BooleanValidator(InputValidator):
     def validate(self, value):

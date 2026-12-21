@@ -43,16 +43,6 @@ class NotificationSettingsNotifier extends AsyncNotifier<NotificationSettingsSta
 
   static bool hasOffset(NotificationType type) =>!typesWithoutOffset.contains(type);
 
-  static const List<Duration> defaultOffsetOptions = [
-    Duration.zero,
-    Duration(minutes: 5),
-    Duration(minutes: 15),
-    Duration(minutes: 30),
-    Duration(hours: 1),
-    Duration(hours: 2),
-    Duration(days: 1),
-  ];
-
   @override
   Future<NotificationSettingsState> build() async {
     final service = ref.watch(notificationSettingsServiceProvider);

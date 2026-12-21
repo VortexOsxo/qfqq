@@ -23,5 +23,5 @@ class ScheduledNotification:
     id: int
     userId: int
     targetId: int
-    nOffset: timedelta
+    nOffset: timedelta | None = None
     isActive: bool = True

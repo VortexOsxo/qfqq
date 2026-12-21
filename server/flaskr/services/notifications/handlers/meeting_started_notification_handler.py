@@ -5,7 +5,7 @@ from flaskr.database.handlers import UserDataHandler
 
 from ..notification_type import NotificationType
 
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 
 _STRINGS = {
     'en': {
@@ -29,9 +29,7 @@ class MeetingStartedNotificationHandler:
         meeting = MeetingDataHandler.get_meeting_agenda(target.targetId)
 
         notifications = [
-            ScheduledNotification(
-                id=0, userId=userId, targetId=target.id, nOffset=timedelta()
-            )
+            ScheduledNotification(id=0, userId=userId, targetId=target.id)
             for userId in set(meeting.participantsIds + [meeting.animatorId])
         ]
         return target, notifications

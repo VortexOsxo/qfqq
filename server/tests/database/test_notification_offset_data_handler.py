@@ -198,7 +198,7 @@ def test_get_notification_offsets_returns_defaults_for_user_without_offsets(app)
     result = NotificationOffsetDataHandler.get_notification_offsets(userId=1)
 
     assert dict(result) == {
-        NotificationType.DecisionDue.value: (timedelta(days=1), True),
+        NotificationType.DecisionDue.value: (timedelta(hours=16), True),
         NotificationType.MeetingStarted.value: (timedelta(0), True),
         NotificationType.MeetingStart.value: (timedelta(minutes=15), True),
         NotificationType.ChatMessageSent.value: (timedelta(0), True)
