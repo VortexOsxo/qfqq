@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from flask import Blueprint, request, jsonify, g
 
 from flaskr.models import MeetingAgendaStatus
@@ -16,6 +16,7 @@ from flaskr.services.notifications.notification_service import NotificationServi
 from flaskr.services.notifications.notification_type import NotificationType
 from flaskr.blueprints.before_request import login_required, on_exception
 from flaskr.blueprints.middlewares import permission_middleware, Permission
+from flaskr.utils.time import string_to_time
 
 meeting_agendas_bp = Blueprint("meeting_agendas", __name__, url_prefix="/meeting-agendas")
 meeting_agendas_bp.before_request(login_required)
@@ -26,16 +27,14 @@ meeting_agendas_bp.before_request(login_required)
 def create_meeting_agenda(**obj):
     data = request.get_json()
 
-    meetingDate = (
-        datetime.fromisoformat(data["meetingDate"]) if "meetingDate" in data else None
-    )
+    meetingDate = string_to_time(data["meetingDate"]) if data.get("meetingDate") is not None else None
     status = data.get('status')
 
     kwargs = {
         'title': data["title"],
         'goals': data.get("goals", ""),
         'status': status,
-        'redactionDate': datetime.now(),
+        'redactionDate': datetime.now(timezone.utc),
         'meetingDate': meetingDate,
         'meetingLocation': data["meetingLocation"] if "meetingLocation" in data else None,
         'animatorId': data["animatorId"] if "animatorId" in data else None,

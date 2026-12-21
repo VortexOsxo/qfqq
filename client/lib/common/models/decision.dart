@@ -1,3 +1,4 @@
+import 'package:qfqq/common/utils/date.dart';
 import 'package:qfqq/common/utils/is_id_valid.dart';
 
 enum DecisionStatus { inProgress, pending, cancelled, completed }
@@ -48,9 +49,9 @@ class Decision {
       if (isIdValid(id)) 'id': id,
       'description': description,
       'status': status.name,
-      'initialDate': initialDate.toIso8601String(),
-      if (dueDate != null) 'dueDate': dueDate?.toIso8601String(),
-      if (completedDate != null) 'completedDate': completedDate?.toIso8601String(),
+      'initialDate': initialDate.toUtc().toIso8601String(),
+      if (dueDate != null) 'dueDate': dueDate!.toUtc().toIso8601String(),
+      if (completedDate != null) 'completedDate': completedDate!.toUtc().toIso8601String(),
       if (completedMessage != null) 'completionMessage': completedMessage,
       if (isIdValid(responsibleId)) 'responsibleId': responsibleId,
       if (isIdValid(meetingId)) 'meetingId': meetingId,
@@ -66,11 +67,10 @@ class Decision {
       status = DecisionStatus.values.firstWhere(
         (e) => e.toString().split('.').last == data['status'],
       ),
-      initialDate = DateTime.parse(data['initialDate']),
-      completedDate = data['completedDate'] != null ? DateTime.parse(data['completedDate']) : null,
+      initialDate = parseDate(data, 'initialDate'),
+      completedDate = parseNullableDate(data, 'completedDate'),
       completedMessage = data['completionMessage'],
-      dueDate =
-          data['dueDate'] != null ? DateTime.parse(data['dueDate']) : null,
+      dueDate = parseNullableDate(data, 'dueDate'), // Nullable ?? shouldn't be
       responsibleId = data['responsibleId'],
       meetingId = data['meetingId'],
       assistantsIds =

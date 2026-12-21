@@ -1,7 +1,6 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from flaskr.models import Decision, DecisionStatus, DecisionReportLine
 from ..postgres import read_query, write_query, get_db_access
-from flaskr.utils.time import time_now_to_string
 
 class DecisionDataHandler:
     @classmethod
@@ -15,7 +14,7 @@ class DecisionDataHandler:
         assistantsIds: list[int] | None = None,
         meetingId: int | None = None,
     ):
-        initialDate = initialDate or datetime.now()
+        initialDate = initialDate or datetime.now(timezone.utc)
         assistantsIds = assistantsIds or []
         try:
             with get_db_access() as conn:
@@ -109,7 +108,7 @@ class DecisionDataHandler:
     @classmethod
     def complete_decision(cls, id: int):
         query = "UPDATE decisions SET status = %s, completedDate = %s WHERE id = %s;"
-        params = ('completed',time_now_to_string(), id)
+        params = ('completed', datetime.now(timezone.utc), id)
         with get_db_access() as conn:
             cur = conn.cursor()
             cur.execute(query, params)

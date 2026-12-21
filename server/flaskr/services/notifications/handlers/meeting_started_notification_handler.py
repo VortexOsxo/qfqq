@@ -5,7 +5,7 @@ from flaskr.database.handlers import UserDataHandler
 
 from ..notification_type import NotificationType
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 _STRINGS = {
     'en': {
@@ -22,7 +22,7 @@ _STRINGS = {
 class MeetingStartedNotificationHandler:
     def create(self, orgId, meetingId: int) -> tuple[NotificationTarget, list[ScheduledNotification]]:
         target = NotificationTarget(
-            id=0, orgId=orgId, targetId=meetingId, type=NotificationType.MeetingStarted.value, eventAt=datetime.now()
+            id=0, orgId=orgId, targetId=meetingId, type=NotificationType.MeetingStarted.value, eventAt=datetime.now(timezone.utc)
         )
 
         set_tenant(target.orgId)

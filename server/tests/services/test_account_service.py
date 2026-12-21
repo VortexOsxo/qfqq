@@ -99,12 +99,12 @@ def test_reset_password_old_code_should_become_invalid(monkeypatch):
 def test_reset_password_should_invalidate_code_after_15_mins(monkeypatch):
     import datetime
     import flaskr.utils.time as time
-    real_now = datetime.datetime.now()
+    real_now = datetime.datetime.now(datetime.timezone.utc)
     fake_now = real_now - datetime.timedelta(minutes=16)
 
     class FakeDateTime:
         @classmethod
-        def now(cls):
+        def now(cls, _):
             return fake_now
 
     def fake_send(_):
