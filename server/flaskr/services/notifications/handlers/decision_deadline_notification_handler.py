@@ -5,8 +5,6 @@ from flaskr.database.handlers import UserDataHandler
 from ..notification_type import NotificationType
 from .duration_format import format_duration
 
-from datetime import timedelta
-
 _STRINGS = {
     'en': {
         'title': 'Decision Due Soon',
@@ -26,9 +24,7 @@ class DecisionDueNotificationHandler:
         )
 
         notifications = [
-            ScheduledNotification(
-                id=0, userId=decision.responsibleId, targetId=target.id, nOffset=timedelta(days=1)
-            )            
+            ScheduledNotification(id=0, userId=decision.responsibleId, targetId=target.id)            
         ]
         return target, notifications
 

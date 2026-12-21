@@ -1,4 +1,5 @@
 from datetime import timedelta
+import pytest
 
 from tests.api.utils import get_auth_headers
 from flaskr.database.handlers.notification_offset_data_handler import NotificationOffsetDataHandler
@@ -83,7 +84,7 @@ def test_update_user_notification_offset(client):
     headers = get_auth_headers(client, user_id=1)
     response = client.post(
         "/users/settings/notifications-offset",
-        json={"type": "meeting_start", "offset": "15 minutes"},
+        json={"type": "meeting_start", "offset": "900.0 seconds"},
         headers=headers,
     )
 
@@ -94,7 +95,7 @@ def test_update_user_notification_offset_is_active(client):
     headers = get_auth_headers(client, user_id=1)
     client.post(
         "/users/settings/notifications-offset",
-        json={"type": "meeting_start", "offset": "15 minutes"},
+        json={"type": "meeting_start", "offset": "900.0 seconds"},
         headers=headers,
     )
 
@@ -115,7 +116,7 @@ def test_get_user_notification_offset(client):
     headers = get_auth_headers(client, user_id=1)
     client.post(
         "/users/settings/notifications-offset",
-        json={"type": "meeting_start", "offset": "15 minutes"},
+        json={"type": "meeting_start", "offset": "900.0 seconds"},
         headers=headers,
     )
 
@@ -135,13 +136,13 @@ def test_get_user_notifications_offset(client):
     headers = get_auth_headers(client, user_id=1)
     client.post(
         "/users/settings/notifications-offset",
-        json={"type": "MeetingStart", "offset": "15 minutes"},
+        json={"type": "MeetingStart", "offset": "900.0 seconds"},
         headers=headers,
     )
 
     client.post(
         "/users/settings/notifications-offset",
-        json={"type": "MeetingEnd", "offset": "10 minutes"},
+        json={"type": "MeetingEnd", "offset": "600.0 seconds"},
         headers=headers,
     )
 
@@ -156,8 +157,67 @@ def test_get_user_notifications_offset(client):
     assert len(body) == 1 + len(NotificationType)
 
     assert body[0]['type'] == 'DecisionDue'
-    assert body[0]['offset'] == 60*60*24
+    assert body[0]['offset'] == 60*60*16
     assert body[0]['isActive']
     assert body[1]['type'] == 'MeetingStarted'
     assert body[1]['offset'] == 0
     assert body[1]['isActive']
+
+@pytest.mark.parametrize(("offset", "expected"), [
+    ("0.0 seconds", timedelta(0)),
+    ("0.000001 seconds", timedelta(microseconds=1)),
+    ("2678400.0 seconds", timedelta(days=31)),
+])
+def test_notification_offset_api_accepts_supported_seconds(client, offset, expected):
+    response = client.post(
+        "/users/settings/notifications-offset",
+        json={"type": "meeting_start", "offset": offset},
+        headers=get_auth_headers(client),
+    )
+
+    assert response.status_code == 204
+    assert NotificationOffsetDataHandler.get_notification_offset(
+        userId=1,
+        type="meeting_start",
+    ) == (expected, True)
+
+
+def test_notification_offset_api_rejects_more_than_31_days(client):
+    headers = get_auth_headers(client)
+    initial = client.post(
+        "/users/settings/notifications-offset",
+        json={"type": "meeting_start", "offset": "900.0 seconds"},
+        headers=headers,
+    )
+    assert initial.status_code == 204
+
+    response = client.post(
+        "/users/settings/notifications-offset",
+        json={"type": "meeting_start", "offset": "2678400.000001 seconds"},
+        headers=headers,
+    )
+
+    assert response.status_code == 400
+    assert NotificationOffsetDataHandler.get_notification_offset(
+        userId=1,
+        type="meeting_start",
+    ) == (timedelta(minutes=15), True)
+
+
+@pytest.mark.parametrize("offset", [
+    "15 minutes",
+    "31 days",
+    "-1 seconds",
+    "1e3 seconds",
+    "0.0000001 seconds",
+    "1 seconds 1 seconds",
+    "not-a-duration",
+])
+def test_notification_offset_api_rejects_invalid_interval(client, offset):
+    response = client.post(
+        "/users/settings/notifications-offset",
+        json={"type": "meeting_start", "offset": offset},
+        headers=get_auth_headers(client),
+    )
+
+    assert response.status_code == 400

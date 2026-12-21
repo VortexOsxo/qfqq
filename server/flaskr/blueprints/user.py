@@ -1,9 +1,12 @@
+from datetime import timedelta
+from decimal import Decimal
+
 from flask import Blueprint, jsonify, g, request
 
 from flaskr.database import UserDataHandler, RoleDataHandler, NotificationOffsetDataHandler
 from flaskr.blueprints.before_request import login_required, admin_required, on_exception
 from flaskr.blueprints.middlewares import permission_middleware, Permission
-from flaskr.services.inputs import input_middleware, LambdaBuilder, RoleIdValidator, StringValidator, BooleanValidator
+from flaskr.services.inputs import input_middleware, LambdaBuilder, RoleIdValidator, StringValidator, BooleanValidator, NotificationOffsetValidator
 
 users_bp = Blueprint('users', __name__, url_prefix='/users')
 
@@ -48,9 +51,11 @@ def get_user_permissions(id: str):
     return list(UserDataHandler.get_user_permissions(id)), 200
 
 
-@users_bp.post("/settings/notifications-offset") # TODO: Improve the type and offset validator
-@input_middleware(LambdaBuilder(("type", StringValidator()), ("offset", StringValidator())))
+@users_bp.post("/settings/notifications-offset")
+@input_middleware(LambdaBuilder(("type", StringValidator()), ("offset", NotificationOffsetValidator())))
 def update_user_notification_offset(type, offset):
+    microseconds = int(Decimal(offset.split()[0]) * 1_000_000)
+    offset = timedelta(microseconds=microseconds)
     result = NotificationOffsetDataHandler.create_notification_offset(userId=g.user_id, type=type, offset=offset)
     return ("", 204) if result else ("", 400)
 

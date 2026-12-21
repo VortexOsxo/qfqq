@@ -4,7 +4,7 @@ from flaskr.database.handlers import UserDataHandler, ChatDataHandler
 
 from ..notification_type import NotificationType
 
-from datetime import timedelta, datetime, timezone
+from datetime import datetime, timezone
 
 _STRINGS = {
     'en': { 'title': 'New chat message received' },
@@ -24,9 +24,7 @@ class ChatMessageSentNotificationHandler:
         active_participants = ChatDataHandler.get_active_participants(chatId)
 
         notifications = [
-            ScheduledNotification(
-                id=0, userId=userId, targetId=target.id, nOffset=timedelta()
-            )
+            ScheduledNotification(id=0, userId=userId, targetId=target.id)
             for userId in active_participants if userId != senderId
         ]
         return target, notifications

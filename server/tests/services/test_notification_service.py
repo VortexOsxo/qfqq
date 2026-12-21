@@ -1,12 +1,15 @@
 from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 
+import pytest
+
 from flaskr.database.postgres import read_query
 from flaskr.database import DecisionDataHandler
 from flaskr.database.handlers import UserDataHandler
 from flaskr.database.handlers.notification_offset_data_handler import NotificationOffsetDataHandler
 from flaskr.models import MeetingAgenda
 from flaskr.services.notifications.handlers import handlers
+from flaskr.services.notifications.handlers.decision_deadline_notification_handler import DecisionDueNotificationHandler
 from flaskr.services.notifications.notification_service import NotificationService
 from flaskr.services.notifications.notification_type import NotificationType
 import flaskr.services.notifications.notification_service as notification_service_module
@@ -332,7 +335,7 @@ def test_send_loop_sends_pending_notification_and_deletes_records(app, monkeypat
     notification = sent_notifications[0]
     assert notification.token == "test-fcm-token"
     assert notification.title == "Decision Due Soon"
-    assert notification.body == "A decision due in 1 day has not been completed yet."
+    assert notification.body == "A decision due in 16 hours has not been completed yet."
     assert notification.data == {
         "type": NotificationType.DecisionDue.value,
         "id": str(decision.id),
@@ -346,6 +349,72 @@ def test_send_loop_sends_pending_notification_and_deletes_records(app, monkeypat
         "SELECT id FROM public.notificationsTarget WHERE id = %s;",
         (target_id,),
     ) == []
+
+
+def test_send_loop_uses_custom_offset_in_notification_body(app, monkeypatch):
+    decision = DecisionDataHandler.get_decision(1)
+    assert decision is not None
+    UserDataHandler.upsert_user_fcm(decision.responsibleId, "test-fcm-token", "en")
+    NotificationOffsetDataHandler.create_notification_offset(
+        userId=decision.responsibleId,
+        type=NotificationType.DecisionDue.value,
+        offset=timedelta(days=1),
+    )
+
+    NotificationService.add_notification(
+        NotificationType.DecisionDue.value,
+        1,
+        decision,
+    )
+
+    sent_notifications = []
+
+    class StopAfterOneIteration(Exception):
+        pass
+
+    def stop_after_iteration(_):
+        raise StopAfterOneIteration
+
+    monkeypatch.setattr(
+        NotificationService,
+        "_send_notif",
+        staticmethod(sent_notifications.append),
+    )
+    monkeypatch.setattr(
+        notification_service_module.time,
+        "sleep",
+        stop_after_iteration,
+    )
+
+    try:
+        NotificationService.send_loop()
+    except StopAfterOneIteration:
+        pass
+
+    assert len(sent_notifications) == 1
+    assert sent_notifications[0].body == "A decision due in 1 day has not been completed yet."
+
+
+@pytest.mark.parametrize(
+    ("locale", "expected"),
+    [
+        ("en", "A decision due in 1 day 2 hours 15 minutes has not been completed yet."),
+        ("fr", "Une décision due dans 1 jour 2 heures 15 minutes n'a pas encore été complétée."),
+    ],
+)
+def test_decision_due_message_with_mixed_duration(app, locale, expected):
+    decision = DecisionDataHandler.get_decision(1)
+    assert decision is not None
+    UserDataHandler.upsert_user_fcm(decision.responsibleId, "test-fcm-token", locale)
+
+    handler = DecisionDueNotificationHandler()
+    target, scheduled = handler.create(1, decision)
+    scheduled[0].nOffset = timedelta(days=1, hours=2, minutes=15)
+
+    notification = handler.get_notification(target, scheduled[0])
+
+    assert notification is not None
+    assert notification.body == expected
 
 
 def test_send_loop_skips_inactive_notification_and_deletes_records(app, monkeypatch):

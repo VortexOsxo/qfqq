@@ -5,8 +5,6 @@ from flaskr.database.handlers import UserDataHandler, MeetingDataHandler
 from ..notification_type import NotificationType
 from .duration_format import format_duration
 
-from datetime import timedelta
-
 _STRINGS = {
     'en': {
         'title': 'Meeting Starting Soon',
@@ -30,9 +28,7 @@ class MeetingStartNotificationHandler:
         )
 
         notifications = [
-            ScheduledNotification(
-                id=0, userId=responsibleId, targetId=target.id, nOffset=timedelta(days=1)
-            )
+            ScheduledNotification(id=0, userId=responsibleId, targetId=target.id)
             for responsibleId in set(meeting.participantsIds+[meeting.animatorId])
         ]
         return target, notifications
