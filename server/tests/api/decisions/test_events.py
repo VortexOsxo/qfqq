@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 
 import pytest
 
@@ -16,7 +16,7 @@ def test_decision_events_route_returns_only_requested_decision(client):
             "description": "Decision with history",
             "responsibleId": 1,
             "meetingId": 1,
-            "dueDate": "2030-01-01",
+            "dueDate": datetime(2030, 1, 1).astimezone(timezone.utc).isoformat(),
         },
     )
     assert response.status_code == 201
@@ -139,7 +139,7 @@ def test_creation_event_failure_returns_error(client):
             "description": "Event write failure",
             "responsibleId": 1,
             "meetingId": 1,
-            "dueDate": "2030-01-01",
+            "dueDate": datetime(2030, 1, 1).astimezone(timezone.utc).isoformat(),
         },
     )
 

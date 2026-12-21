@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from flask import Blueprint, jsonify, request, g
 
 from flaskr.models import DecisionStatus
@@ -9,6 +9,7 @@ from flaskr.blueprints.middlewares import permission_middleware, Permission
 
 from flaskr.services.notifications.notification_service import NotificationService
 from flaskr.services.notifications.notification_type import NotificationType
+from flaskr.utils.time import string_to_time
 
 decisions_bp = Blueprint("decisions", __name__, url_prefix="/decisions")
 decisions_bp.before_request(login_required)
@@ -18,14 +19,14 @@ decisions_bp.before_request(login_required)
 @permission_middleware(Permission.Contribute)
 def create_decision(description, responsibleId, meetingId, dueDate):
     data = request.get_json()
-    dueDate = datetime.fromisoformat(dueDate) if dueDate is not None else None
+    dueDate = string_to_time(dueDate) if dueDate is not None else None
 
     decision = DecisionDataHandler.create_decision(
         description=description,
         status="inProgress",
         dueDate=dueDate,
         responsibleId=responsibleId,
-        initialDate=datetime.now(),
+        initialDate=datetime.now(timezone.utc),
         assistantsIds=data.get("assistantsIds", None),
         meetingId=meetingId,
     )

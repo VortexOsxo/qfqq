@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from collections.abc import Callable
 
 from flaskr.models import decision_status_as_string
+from flaskr.utils.time import MONTREAL
 
 @dataclass(frozen=True)
 class Column:
@@ -10,14 +11,17 @@ class Column:
     width: int | None
     get_value: Callable
 
+# TODO: Is this translated ?
+_format_time = lambda date: date.astimezone(MONTREAL).strftime("%Y-%m-%d") if date else " "
+
 get_column_definitions = lambda lang: [
     Column(1, ("N", "N"), 5, lambda line: str(line.number)),
     Column(2, ("R", "M"), 5, lambda line: str(line.meetingId)), # Should it be the number ?
     Column(3, ("Action", "Action"), None, lambda line: line.description),
     Column(4, ("Responsable", "Responsible"), 15, lambda line: line.responsibleName),
-    Column(5, ("Échéance", "Due Date"), 12, lambda line: (line.dueDate.strftime("%Y-%m-%d") if line.dueDate else " ")),
+    Column(5, ("Échéance", "Due Date"), 12, lambda line: _format_time(line.dueDate)),
     Column(6, ("Statut", "Status"), 12, lambda line: decision_status_as_string(line.status, lang)),
-    Column(7, ("Date de fin", "Completed Date"), 12, lambda line: (line.completedDate.strftime("%Y-%m-%d") if line.completedDate else " ")),
+    Column(7, ("Date de fin", "Completed Date"), 12, lambda line: _format_time(line.completedDate)),
     Column(8, ("Message de clôture", "Completion Message"), None, lambda line: line.completionMessage or " ")
 ]
 

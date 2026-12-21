@@ -2,7 +2,7 @@ import click
 
 from flask.cli import with_appcontext
 from flask import current_app
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from tests.api.utils import get_auth_headers
 from flaskr.utils.token import decode_token
@@ -249,7 +249,7 @@ def mock_command():
             for title, goals, supervisor_id in projects
         ]
 
-        now = datetime.now()
+        now = datetime.now(timezone.utc)
         meetings = [
             {"title": "Cadrage du reamenagement de l'avenue des Forges", "goals": "Definir les objectifs, le perimetre et les contraintes du projet.", "status": "draft", "projectId": project_ids[0], "themes": ["Perimetre", "Accessibilite"]},
             {"title": "Revue des options de conception de l'avenue des Forges", "goals": "Comparer les scenarios d'amenagement et leurs impacts sur les commerces.", "status": "planned", "projectId": project_ids[0], "meetingDate": (now + timedelta(days=7)).isoformat(), "meetingLocation": "Hotel de ville de Rivemont", "themes": ["Amenagement", "Commerces"]},

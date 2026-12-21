@@ -65,7 +65,7 @@ class CreateDecisionBuilder(InputBuilder):
             ("description", StringValidator()),
             ("responsibleId", UserIdValidator()),
             ("meetingId", MeetingIdValidator()),
-            ("dueDate", DateValidator()),
+            ("dueDate", TimestampValidator()),
         )
 
 
@@ -85,7 +85,7 @@ class CreateMeetingAgendaBuilder(InputBuilder):
             validators.extend(
                 [
                     ("goals", StringValidator()),
-                    ("meetingDate", DateValidator()),
+                    ("meetingDate", TimestampValidator()),
                     ("meetingLocation", StringValidator()),
                     ("animatorId", UserIdValidator()),
                     ("participantsIds", ListValidator()),
@@ -93,4 +93,6 @@ class CreateMeetingAgendaBuilder(InputBuilder):
                     ("projectId", OptionalInputValidator(ProjectIdValidator())),
                 ]
             )
+        else:
+            validators.append(("meetingDate", OptionalInputValidator(TimestampValidator())))
         return validators

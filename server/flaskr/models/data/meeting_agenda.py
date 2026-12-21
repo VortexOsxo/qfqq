@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Literal, TypeAlias
 
+from flaskr.utils.time import time_to_json
 
 MeetingAgendaStatus: TypeAlias = Literal[
     "draft", "planned", "ongoing", "canceled", "completed"
@@ -33,8 +34,8 @@ class MeetingAgenda:
             "title": self.title,
             "goals": self.goals,
             "status": self.status,
-            "redactionDate": self.redactionDate.isoformat(),
-            "meetingDate": self.meetingDate.isoformat() if self.meetingDate else None,
+            "redactionDate": time_to_json(self.redactionDate),
+            "meetingDate": time_to_json(self.meetingDate),
             "meetingLocation": self.meetingLocation,
             "animatorId": self.animatorId,
             "participantsIds": self.participantsIds or [],

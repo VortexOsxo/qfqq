@@ -69,13 +69,7 @@ class DecisionsService extends StateNotifier<List<Decision>> {
 
       decision = decision.copyWith(newStatus: status);
       if (status == DecisionStatus.completed) {
-        decision.completedDate = DateTime.now().copyWith(
-          hour: 0,
-          minute: 0,
-          second: 0,
-          millisecond: 0,
-          microsecond: 0,
-        );
+        decision.completedDate = DateTime.now();
       }
       return decision;
     }

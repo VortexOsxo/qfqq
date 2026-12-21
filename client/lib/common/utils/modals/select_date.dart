@@ -4,7 +4,8 @@ import 'package:qfqq/common/utils/fromatting.dart';
 import 'package:qfqq/generated/l10n.dart';
 
 Future<DateTime?> showDateTimePicker(BuildContext context, DateTime currentDateTime) async {
-  DateTime selectedDate = currentDateTime;
+  currentDateTime = currentDateTime.toLocal();
+  DateTime selectedDate = DateTime(currentDateTime.year, currentDateTime.month, currentDateTime.day);
   final hourController = TextEditingController(text: currentDateTime.hour.toString().padLeft(2, '0'));
   final minuteController = TextEditingController(text: currentDateTime.minute.toString().padLeft(2, '0'));
   String? errorText;
@@ -20,19 +21,13 @@ Future<DateTime?> showDateTimePicker(BuildContext context, DateTime currentDateT
             builder: (context, setState) {
               int hour = int.tryParse(hourController.text) ?? currentDateTime.hour;
               int minute = int.tryParse(minuteController.text) ?? currentDateTime.minute;
-              DateTime composedDate = DateTime(
-                selectedDate.year,
-                selectedDate.month,
-                selectedDate.day,
-                hour,
-                minute,
-              );
+              final composedDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, hour, minute);
               return Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   CalendarDatePicker(
                     initialDate: selectedDate,
-                    firstDate: minDate(DateTime.now(), selectedDate),
+                    firstDate: minDate(DateUtils.dateOnly(DateTime.now()), selectedDate),
                     lastDate: DateTime(2100),
                     onDateChanged: (DateTime date) {
                       setState(() {

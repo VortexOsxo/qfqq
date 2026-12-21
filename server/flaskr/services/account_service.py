@@ -5,7 +5,7 @@ from werkzeug.security import generate_password_hash
 from flaskr.services.emails import *
 from flaskr.database import PasswordRequestDataHandler, EmailValidationDataHandler, UserDataHandler
 from flaskr.utils.time import time_now_to_string, string_to_time
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 class AccountService:
     @staticmethod
@@ -22,7 +22,7 @@ class AccountService:
         date = string_to_time(PasswordRequestDataHandler.get_date(email, code))
         if date is None: return False
 
-        timespan = datetime.now() - date
+        timespan = datetime.now(timezone.utc) - date
         duration = timedelta(minutes=15)
         return timespan < duration
 

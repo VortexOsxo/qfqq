@@ -1,5 +1,10 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timezone
+from pathlib import Path
+
+import pytest
+
 from flaskr.database import DecisionDataHandler
+from flaskr.database.postgres import get_db_access
 from flaskr.models import Decision
 
 
@@ -28,9 +33,9 @@ def test_get_decision_complete(app):
     assert decision.description == "Fix login bug"
     assert decision.status == "completed"
 
-    assert str(decision.initialDate) == '2025-12-06'
-    assert str(decision.dueDate) == '2025-12-10'
-    assert str(decision.completedDate) == '2025-12-09'
+    assert decision.initialDate.date().isoformat() == '2025-12-06'
+    assert decision.dueDate.date().isoformat() == '2025-12-10'
+    assert decision.completedDate.date().isoformat() == '2025-12-09'
     
     assert decision.responsibleId == 4
     assert decision.meetingId == 3
@@ -87,8 +92,8 @@ def test_get_decisions_and_responsible_by_responsible_with_invalid_id(app):
     assert len(lines) == 0
 
 def test_create_decision(app):
-    dueDate = datetime.now() + timedelta(days=7)
-    initialDate = datetime.now()
+    dueDate = datetime(2026, 7, 15, 4, tzinfo=timezone.utc)
+    initialDate = datetime(2026, 7, 1, 4, tzinfo=timezone.utc)
 
     decision = DecisionDataHandler.create_decision(
         description="Update documentation",
@@ -102,9 +107,9 @@ def test_create_decision(app):
 
     assert decision.description == "Update documentation"
     assert decision.status == "inProgress"
-    assert decision.dueDate == dueDate.date()
+    assert decision.dueDate == dueDate
     assert decision.responsibleId == 1
-    assert decision.initialDate == initialDate.date()
+    assert decision.initialDate == initialDate
     assert decision.assistantsIds == [2]
     assert decision.meetingId == 1
 
@@ -126,21 +131,21 @@ def test_get_decisions_and_responsible_by_meeting(app):
 
 def test_set_status_as_completed(app, monkeypatch):
     import datetime
-    import flaskr.utils.time as time
-    now = datetime.datetime.now()
+    import flaskr.database.handlers.decision_data_handler as decision_handler
+    now = datetime.datetime.now(datetime.timezone.utc)
 
     class FakeDateTime:
         @classmethod
-        def now(cls):
+        def now(cls, tz):
             return now
 
-    monkeypatch.setattr(time, "datetime", FakeDateTime)
+    monkeypatch.setattr(decision_handler, "datetime", FakeDateTime)
 
     DecisionDataHandler.complete_decision(1)
 
     decision = DecisionDataHandler.get_decision(1)
     assert decision.status == 'completed'
-    assert decision.completedDate == now.date()
+    assert decision.completedDate == now
 
 def test_set_status_as_completed_not_found(app):
     result = DecisionDataHandler.complete_decision(999)
