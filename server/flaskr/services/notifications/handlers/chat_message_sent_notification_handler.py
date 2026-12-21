@@ -4,7 +4,7 @@ from flaskr.database.handlers import UserDataHandler, ChatDataHandler
 
 from ..notification_type import NotificationType
 
-from datetime import timedelta, datetime
+from datetime import timedelta, datetime, timezone
 
 _STRINGS = {
     'en': { 'title': 'New chat message received' },
@@ -17,7 +17,7 @@ class ChatMessageSentNotificationHandler:
 
     def create(self, orgId, chatId: int, senderId: int, messageId: int) -> tuple[NotificationTarget, list[ScheduledNotification]]:
         target = NotificationTarget(
-            id=0, orgId=orgId, targetId=messageId, type=self.type, eventAt=datetime.now()
+            id=0, orgId=orgId, targetId=messageId, type=self.type, eventAt=datetime.now(timezone.utc)
         )
 
         set_tenant(target.orgId)

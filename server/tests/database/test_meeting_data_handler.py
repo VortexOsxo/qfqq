@@ -19,8 +19,8 @@ def test_get_meeting_agenda_by_id(app):
     assert meeting.goals == "Discuss scope and milestones"
     assert meeting.status == "planned"
 
-    assert str(meeting.redactionDate) == "2025-11-01"
-    assert str(meeting.meetingDate) == "2025-11-10"
+    assert meeting.redactionDate.date().isoformat() == "2025-11-01"
+    assert meeting.meetingDate.date().isoformat() == "2025-11-10"
     assert str(meeting.meetingLocation) == "Room 101"
 
     assert meeting.animatorId == 1

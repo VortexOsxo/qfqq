@@ -2,6 +2,7 @@ from flaskr.services.notifications.notification_type import NotificationType
 from flaskr.database.handlers import NotificationDataHandler
 from flaskr.database.postgres import read_query
 from tests.api.utils import get_auth_headers
+import pytest
 
 
 def test_create_meeting_draft_success(client):
@@ -54,13 +55,75 @@ def test_create_meeting_draft_missing_title(client):
     assert "title" in response.get_json()
 
 
+@pytest.mark.parametrize(
+    "meeting_date",
+    [
+        None,
+        "",
+        "not-a-date",
+        "2026-03-07T15:37:06",
+        "2026-03-07T15:37:06-05:00",
+    ],
+)
+def test_create_planned_meeting_rejects_missing_or_invalid_date(client, meeting_date):
+    headers = get_auth_headers(client)
+    payload = {
+        "title": "Invalid Planned Meeting",
+        "status": "planned",
+        "goals": "Discuss X",
+        "meetingLocation": "Room A",
+        "animatorId": 1,
+        "participantsIds": [1],
+        "themes": [],
+    }
+    if meeting_date is not None:
+        payload["meetingDate"] = meeting_date
+
+    response = client.post("/meeting-agendas", json=payload, headers=headers)
+
+    assert response.status_code == 400
+    assert "meetingDate" in response.get_json()
+
+
+@pytest.mark.parametrize(
+    "meeting_date",
+    [
+        "",
+        "not-a-date",
+        "2026-03-07T15:37:06",
+        "2026-03-07T15:37:06-05:00",
+    ],
+)
+@pytest.mark.parametrize("status", ["draft", "canceled"])
+def test_create_draft_or_canceled_meeting_rejects_invalid_supplied_date(
+    client, status, meeting_date
+):
+    headers = get_auth_headers(client)
+    payload = {"title": f"{status.title()} Meeting", "status": status}
+    if status == "canceled":
+        payload.update(
+            {
+                "meetingLocation": "Room A",
+                "animatorId": 1,
+                "participantsIds": [1],
+                "themes": [],
+            }
+        )
+    payload["meetingDate"] = meeting_date
+
+    response = client.post("/meeting-agendas", json=payload, headers=headers)
+
+    assert response.status_code == 400
+    assert "meetingDate" in response.get_json()
+
+
 def test_create_meeting_cancelled_success(client):
     headers = get_auth_headers(client)
     payload = {
         "title": "Canceled Meeting",
         "status": "canceled",
         "goals": "Discuss X",
-        "meetingDate": "2026-03-07T15:37:06",
+        "meetingDate": "2026-03-07T15:37:06+00:00",
         "meetingLocation": "Room A",
         "animatorId": 1,
         "participantsIds": [1, 2],
@@ -77,7 +140,7 @@ def test_put_planned_meeting_updates_notification_time_and_recipients(client):
         "title": "Planned Meeting",
         "status": "planned",
         "goals": "Discuss X",
-        "meetingDate": "2026-10-20T15:00:00",
+        "meetingDate": "2026-10-20T15:00:00+00:00",
         "meetingLocation": "Room A",
         "animatorId": 1,
         "participantsIds": [2, 3],
@@ -91,7 +154,7 @@ def test_put_planned_meeting_updates_notification_time_and_recipients(client):
     updated_payload = {
         **payload,
         "id": meeting_id,
-        "meetingDate": "2026-10-22T16:30:00",
+        "meetingDate": "2026-10-22T16:30:00+00:00",
         "participantsIds": [3, 4],
     }
     update_response = client.put(
@@ -117,13 +180,73 @@ def test_put_planned_meeting_updates_notification_time_and_recipients(client):
     ) == [(1,), (3,), (4,)]
 
 
+@pytest.mark.parametrize(
+    "meeting_date",
+    [
+        None,
+        "",
+        "not-a-date",
+        "2026-10-22T16:30:00",
+        "2026-10-22T16:30:00-04:00",
+    ],
+)
+def test_put_planned_meeting_rejects_missing_or_invalid_date(client, meeting_date):
+    headers = get_auth_headers(client)
+    payload = {
+        "id": 1,
+        "title": "Planned Meeting",
+        "status": "planned",
+        "goals": "Discuss X",
+        "meetingLocation": "Room A",
+        "animatorId": 1,
+        "participantsIds": [1],
+        "themes": [],
+        "projectId": 1,
+    }
+    if meeting_date is not None:
+        payload["meetingDate"] = meeting_date
+
+    response = client.put("/meeting-agendas", json=payload, headers=headers)
+
+    assert response.status_code == 400
+    assert "meetingDate" in response.get_json()
+
+
+def test_patch_draft_to_planned_accepts_utc_meeting_date(client):
+    headers = get_auth_headers(client)
+    create_response = client.post(
+        "/meeting-agendas",
+        json={
+            "title": "Draft With Date",
+            "status": "draft",
+            "meetingDate": "2026-10-20T15:00:00+00:00",
+            "goals": "Discuss X",
+            "meetingLocation": "Room A",
+            "animatorId": 1,
+            "participantsIds": [1],
+            "themes": [],
+        },
+        headers=headers,
+    )
+    assert create_response.status_code == 201
+    meeting_id = create_response.get_json()["id"]
+
+    response = client.patch(
+        f"/meeting-agendas/{meeting_id}/status",
+        json={"status": "planned"},
+        headers=headers,
+    )
+
+    assert response.status_code == 204, response.get_json()
+
+
 def test_patch_meeting_status_to_ongoing_removes_meeting_start_notification(client):
     headers = get_auth_headers(client)
     payload = {
         "title": "Planned Meeting",
         "status": "planned",
         "goals": "Discuss X",
-        "meetingDate": "2026-03-07T15:37:06",
+        "meetingDate": "2026-03-07T15:37:06+00:00",
         "meetingLocation": "Room A",
         "animatorId": 1,
         "participantsIds": [1, 2],
@@ -157,7 +280,7 @@ def test_patch_meeting_status_to_canceled_removes_meeting_start_notification(cli
         "title": "Planned Meeting",
         "status": "planned",
         "goals": "Discuss X",
-        "meetingDate": "2026-03-07T15:37:06",
+        "meetingDate": "2026-03-07T15:37:06+00:00",
         "meetingLocation": "Room A",
         "animatorId": 1,
         "participantsIds": [1, 2],
@@ -191,7 +314,7 @@ def test_create_meeting_ongoing_success(client):
         "title": "Test Meeting",
         "status": "ongoing",
         "goals": "Discuss X",
-        "meetingDate": "2026-03-07T15:37:06",
+        "meetingDate": "2026-03-07T15:37:06+00:00",
         "meetingLocation": "Room A",
         "animatorId": 1,
         "participantsIds": [1, 2],
@@ -208,7 +331,7 @@ def test_create_meeting_ongoing_no_project_success(client):
         "title": "Test Meeting",
         "status": "ongoing",
         "goals": "Discuss X",
-        "meetingDate": "2026-03-07T15:37:06",
+        "meetingDate": "2026-03-07T15:37:06+00:00",
         "meetingLocation": "Room A",
         "animatorId": 1,
         "participantsIds": [1, 2],
@@ -223,7 +346,7 @@ def test_create_meeting_ongoing_missing_goals(client):
     payload = {
         "title": "Test Meeting",
         "status": "ongoing",
-        "meetingDate": "2026-03-07T15:37:06",
+        "meetingDate": "2026-03-07T15:37:06+00:00",
         "meetingLocation": "Room A",
         "animatorId": 1,
         "participantsIds": [1, 2],
@@ -241,7 +364,7 @@ def test_create_meeting_ongoing_missing_animator(client):
         "title": "Test Meeting",
         "status": "ongoing",
         "goals": "Discuss X",
-        "meetingDate": "2026-03-07T15:37:06",
+        "meetingDate": "2026-03-07T15:37:06+00:00",
         "meetingLocation": "Room A",
         "participantsIds": [1],
         "themes": ["Tech"],
@@ -258,7 +381,7 @@ def test_create_meeting_ongoing_invalid_participants(client):
         "title": "Test Meeting",
         "status": "ongoing",
         "goals": "Discuss X",
-        "meetingDate": "2026-03-07T15:37:06",
+        "meetingDate": "2026-03-07T15:37:06+00:00",
         "meetingLocation": "Room A",
         "animatorId": 1,
         "participantsIds": "not_a_list",
@@ -276,7 +399,7 @@ def test_create_meeting_ongoing_invalid_project(client):
         "title": "Test Meeting",
         "status": "ongoing",
         "goals": "Discuss X",
-        "meetingDate": "2026-03-07T15:37:06",
+        "meetingDate": "2026-03-07T15:37:06+00:00",
         "meetingLocation": "Room A",
         "animatorId": 1,
         "participantsIds": [1],
@@ -294,7 +417,7 @@ def test_create_meeting_ongoing_not_found_project(client):
         "title": "Test Meeting",
         "status": "ongoing",
         "goals": "Discuss X",
-        "meetingDate": "2026-03-07T15:37:06",
+        "meetingDate": "2026-03-07T15:37:06+00:00",
         "meetingLocation": "Room A",
         "animatorId": 1,
         "participantsIds": [1],
@@ -312,7 +435,7 @@ def test_create_meeting_invalid_status(client):
         "title": "Test Meeting",
         "status": "invalid_status",
         "goals": "Discuss X",
-        "meetingDate": "2026-03-07T15:37:06",
+        "meetingDate": "2026-03-07T15:37:06+00:00",
         "meetingLocation": "Room A",
         "animatorId": 1,
         "participantsIds": [1],

@@ -3,6 +3,7 @@ python-dotenv
 PyJWT
 psycopg[binary]
 psycopg-pool
+tzdata
 pytest
 reportlab
 firebase-admin

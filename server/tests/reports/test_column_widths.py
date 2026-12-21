@@ -1,8 +1,10 @@
 from types import SimpleNamespace
+from datetime import datetime, timezone
 
 import pytest
 
 from flaskr.reports.report_columns import ReportLineManager
+from flaskr.reports.meeting_report_builder import format_meeting_date
 
 
 def test_column_widths_allocate_remaining_space_to_flexible_column():
@@ -53,3 +55,11 @@ def test_completion_message_column_is_flexible(lang, expected_title):
     assert values == [["Action", "Completed with notes"]]
     assert headers == ["Action", expected_title]
     assert widths == ["50%", "50%"]
+
+
+def test_report_dates_use_montreal_time():
+    utc_instant = datetime(2026, 1, 15, 2, 30, tzinfo=timezone.utc)
+    line = SimpleNamespace(dueDate=utc_instant, completedDate=utc_instant)
+    values, _, _ = ReportLineManager.process([line], {5, 7}, "en")
+    assert values == [["2026-01-14", "2026-01-14"]]
+    assert format_meeting_date(utc_instant) == "January 14, 2026 at 21:30"

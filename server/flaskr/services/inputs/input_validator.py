@@ -98,15 +98,20 @@ class PasswordValidator(StringValidator):
             else InputError.InvalidFormat
         )
 
-class DateValidator(InputValidator):
-    def validate(self, value) -> InputError:
+class TimestampValidator(InputValidator):
+    def validate(self, value):
+        from datetime import timedelta
         from flaskr.utils.time import string_to_time
 
-        return (
-            InputError.InvalidDateFormat
-            if string_to_time(value) is None
-            else InputError.NoError
-        )
+        time = string_to_time(value)
+
+        if time is None or time.tzinfo is None:
+            return InputError.InvalidDateFormat
+
+        if time.utcoffset() != timedelta(0):
+            return InputError.InvalidDateFormat
+
+        return InputError.NoError
 
 
 class _ObjectIdValidator(InputValidator):

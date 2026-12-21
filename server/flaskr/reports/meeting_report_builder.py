@@ -1,9 +1,11 @@
 from .report_builder import ReportBuilder
 from .report_columns import MEETING_REPORT_DECISION_COLUMNS as columns, MEETING_REVIEW_COLUMNS
 from flaskr.models import Decision, MeetingAgenda, MeetingReview, User
+from flaskr.utils.time import MONTREAL
 from io import BytesIO
 
 def format_meeting_date(date, lang='en'):
+    date = date.astimezone(MONTREAL)
     months_en = ['January', 'February', 'March', 'April', 'May', 'June',
                  'July', 'August', 'September', 'October', 'November', 'December']
     months_fr = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin',

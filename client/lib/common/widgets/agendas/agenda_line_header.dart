@@ -15,7 +15,7 @@ class AgendaLineHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final loc = S.of(context);
-    final meetingDate = agenda.meetingDate?.toLocal();
+    final meetingDate = agenda.meetingDate;
     final isToday = DateUtils.dateOnly(meetingDate!) == DateUtils.dateOnly(DateTime.now());
 
     final meetingDateText = isToday

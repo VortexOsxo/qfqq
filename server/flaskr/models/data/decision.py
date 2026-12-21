@@ -1,7 +1,8 @@
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Literal, TypeAlias
 
+from flaskr.utils.time import time_to_json
 
 DecisionStatus: TypeAlias = Literal["inProgress", "pending", "cancelled", "completed"]
 
@@ -52,11 +53,9 @@ class Decision:
             "number": self.number,
             "description": self.description,
             "status": self.status,
-            "initialDate": self.initialDate.isoformat(),
-            "dueDate": self.dueDate.isoformat() if self.dueDate else None,
-            "completedDate": (
-                self.completedDate.isoformat() if self.completedDate else None
-            ),
+            "initialDate": time_to_json(self.initialDate),
+            "dueDate": time_to_json(self.dueDate),
+            "completedDate": time_to_json(self.completedDate),
             "completionMessage": self.completionMessage,
             "responsibleId": self.responsibleId,
             "meetingId": self.meetingId,

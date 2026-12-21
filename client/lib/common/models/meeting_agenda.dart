@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:qfqq/common/utils/date.dart';
 
 enum MeetingAgendaStatus { draft, planned, ongoing, canceled, completed }
 
@@ -60,14 +61,11 @@ class MeetingAgenda {
       number = data['number'],
       title = data['title'],
       goals = data['goals'],
-      redactionDate = DateTime.parse(data['redactionDate']),
+      redactionDate = parseDate(data, 'redactionDate'),
       status = MeetingAgendaStatus.values.firstWhere(
         (e) => e.toString().split('.').last == data['status'],
       ),
-      meetingDate =
-          data['meetingDate'] != null
-              ? DateTime.parse(data['meetingDate'])
-              : null,
+      meetingDate = parseNullableDate(data, 'meetingDate'),
       meetingLocation = data['meetingLocation'],
       animatorId = data['animatorId'],
       participantsIds = List<int>.from(data['participantsIds']),
@@ -80,11 +78,11 @@ class MeetingAgenda {
       'id': id,
       'number': number,
       'title': title,
-      'redactionDate': redactionDate.toIso8601String(),
+      'redactionDate': redactionDate.toUtc().toIso8601String(),
       'status': status.toString().split('.').last,
 
       if (goals != null) 'goals': goals,
-      if (meetingDate != null) 'meetingDate': meetingDate!.toIso8601String(),
+      if (meetingDate != null) 'meetingDate': meetingDate!.toUtc().toIso8601String(),
       if (meetingLocation != null) 'meetingLocation': meetingLocation,
       if (animatorId != null) 'animatorId': animatorId,
       if (participantsIds.isNotEmpty) 'participantsIds': participantsIds,

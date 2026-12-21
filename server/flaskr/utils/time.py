@@ -1,13 +1,16 @@
-from datetime import datetime
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 
-def time_to_string(time: datetime) -> str:
-    return time.isoformat()
+MONTREAL = ZoneInfo("America/Montreal")
 
 def time_now_to_string()-> str:
-    return time_to_string(datetime.now())
+    return datetime.now(timezone.utc).isoformat()
 
 def string_to_time(time: str) -> datetime | None:
     try:
         return datetime.fromisoformat(time)
     except:
         return None
+
+def  time_to_json(timestamp):
+    return timestamp.astimezone(timezone.utc).isoformat() if timestamp else None
