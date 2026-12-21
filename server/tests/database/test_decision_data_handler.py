@@ -168,6 +168,19 @@ def test_set_status_as_pending(app):
     assert decision.status == 'pending'
 
 
+def test_set_status_as_in_progress(app):
+    result = DecisionDataHandler.in_progress_decision(2)
+    assert result
+
+    decision = DecisionDataHandler.get_decision(2)
+    assert decision.status == 'inProgress'
+
+
+def test_set_status_as_in_progress_not_found(app):
+    result = DecisionDataHandler.in_progress_decision(999)
+    assert not result
+
+
 def test_set_status_as_cancelled(app):
     result = DecisionDataHandler.cancel_decision(1)
     assert result

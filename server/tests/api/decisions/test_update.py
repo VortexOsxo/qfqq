@@ -1,4 +1,5 @@
 from flaskr.database import DecisionDataHandler
+from flaskr.database.handlers import NotificationDataHandler
 from flaskr.database.postgres import read_query
 from flaskr.services.notifications.notification_service import NotificationService
 from flaskr.services.notifications.notification_type import NotificationType
@@ -71,6 +72,53 @@ def test_pending_decision_success(client):
 
     decision = DecisionDataHandler.get_decision(1)
     assert decision.status == "pending"
+
+
+def test_in_progress_decision_success(client):
+    headers = get_auth_headers(client)
+
+    response = client.patch(
+        "/decisions/2/status",
+        headers=headers,
+        json={"status": "inProgress"},
+    )
+
+    assert response.status_code == 204
+    assert DecisionDataHandler.get_decision(2).status == "inProgress"
+
+
+def test_in_progress_decision_creates_due_notification(client):
+    headers = get_auth_headers(client)
+    decision = DecisionDataHandler.get_decision(2)
+    notification_type = NotificationType.DecisionDue.value
+    assert NotificationDataHandler.get_notification_targets(1, decision.id, notification_type) == []
+
+    response = client.patch(
+        f"/decisions/{decision.id}/status",
+        headers=headers,
+        json={"status": "inProgress"},
+    )
+
+    assert response.status_code == 204
+    targets = NotificationDataHandler.get_notification_targets(1, decision.id, notification_type)
+    assert len(targets) == 1
+    assert targets[0].eventAt == decision.dueDate
+    assert read_query(
+        "SELECT userId FROM public.notifications WHERE targetId = %s;",
+        (targets[0].id,),
+    ) == [(decision.responsibleId,)]
+
+
+def test_in_progress_decision_nonexistent_numeric_id(client):
+    headers = get_auth_headers(client)
+
+    response = client.patch(
+        "/decisions/999/status",
+        headers=headers,
+        json={"status": "inProgress"},
+    )
+
+    assert response.status_code == 404
 
 
 def test_set_completion_message_success(client):

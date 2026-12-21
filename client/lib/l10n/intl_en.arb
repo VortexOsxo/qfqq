@@ -438,6 +438,7 @@
   "decisionViewPageMarkAsCompleted": "Mark as completed",
   "decisionViewPageMarkAsCancelled": "Mark as cancelled",
   "decisionViewPageMarkAsPending": "Mark as pending",
+  "decisionViewPageMarkAsInProgress": "Mark as in progress",
   "decisionCompletionMessageTitle": "Complete decision",
   "decisionCompletionMessageLabel": "Completion Message",
   "decisionCompletionMessageSaveFailed": "Could not save the completion message.",

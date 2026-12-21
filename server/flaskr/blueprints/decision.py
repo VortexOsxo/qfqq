@@ -67,12 +67,17 @@ def patch_meeting_agenda_status(status, id: int):
         result = DecisionDataHandler.pending_decision(id)
     elif status == 'cancelled':
         result = DecisionDataHandler.cancel_decision(id)
-        
+    elif status == 'inProgress':
+        result = DecisionDataHandler.in_progress_decision(id)
     if not result:
         return '', 404
 
     DecisionEventDataHandler.create_decision_status_updated(id, g.user_id, status)
-    NotificationService.remove_notification(NotificationType.DecisionDue.value, g.org_id, id)
+    if status == 'inProgress':
+        decision = DecisionDataHandler.get_decision(id)
+        NotificationService.add_notification(NotificationType.DecisionDue.value, g.org_id, decision)
+    else:
+        NotificationService.remove_notification(NotificationType.DecisionDue.value, g.org_id, id)
     return '', 204
 
 @decisions_bp.patch("/<string:id>/completion-message")

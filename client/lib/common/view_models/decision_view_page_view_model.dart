@@ -116,6 +116,8 @@ class DecisionViewPageViewModelState extends ConsumerState<DecisionViewPageViewM
 
   Future<void> markAsPending() => _updateStatus(DecisionStatus.pending);
 
+  Future<void> markAsInProgress() => _updateStatus(DecisionStatus.inProgress);
+
   Future<void> _updateStatus(DecisionStatus status) async {
     final decisionId = widget.decisionId;
     final success = await ref.read(decisionsServiceProvider).updateDecisionStatus(decisionId, status);

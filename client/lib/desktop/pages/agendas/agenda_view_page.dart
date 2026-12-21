@@ -8,7 +8,7 @@ import 'package:qfqq/common/widgets/agenda_view_page/meeting_view_content.dart';
 import 'package:qfqq/common/widgets/agendas/meeting_view_control.dart';
 import 'package:qfqq/common/widgets/navigation/navigation_text_button.dart';
 import 'package:qfqq/generated/l10n.dart';
-import 'package:qfqq/mobile/widgets/title_with_status.dart';
+import 'package:qfqq/common/widgets/reusables/title_with_status.dart';
 
 class AgendaViewPage extends StatelessWidget {
   final int agendaId;

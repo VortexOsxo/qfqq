@@ -142,6 +142,15 @@ class DecisionDataHandler:
             return cur.rowcount == 1
 
     @classmethod
+    def in_progress_decision(cls, id: int):
+        query = "UPDATE decisions SET status = %s WHERE id = %s;"
+        params = ('inProgress', id)
+        with get_db_access() as conn:
+            cur = conn.cursor()
+            cur.execute(query, params)
+            return cur.rowcount == 1
+
+    @classmethod
     def delete_decision(cls, id: int):
         query = "DELETE FROM decisions WHERE id = %s;"
         params = (id,)

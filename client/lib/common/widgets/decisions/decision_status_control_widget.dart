@@ -51,7 +51,7 @@ class DecisionsStatusControlWidget extends StatelessWidget {
               case DecisionStatus.pending:
                 vm.markAsPending();
               case DecisionStatus.inProgress:
-                break;
+                vm.markAsInProgress();
             }
           },
           itemBuilder:
@@ -68,6 +68,11 @@ class DecisionsStatusControlWidget extends StatelessWidget {
                   PopupMenuItem(
                     value: DecisionStatus.pending,
                     child: Text(loc.decisionViewPageMarkAsPending),
+                  ),
+                if (vm.isPending)
+                  PopupMenuItem(
+                    value: DecisionStatus.inProgress,
+                    child: Text(loc.decisionViewPageMarkAsInProgress),
                   ),
               ],
         ),

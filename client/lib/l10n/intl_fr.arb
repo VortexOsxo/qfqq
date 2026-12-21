@@ -439,6 +439,7 @@
   "decisionViewPageMarkAsCompleted": "Marquer comme terminée",
   "decisionViewPageMarkAsCancelled": "Marquer comme annulée",
   "decisionViewPageMarkAsPending": "Marquer comme en attente",
+  "decisionViewPageMarkAsInProgress": "Marquer comme en cours",
   "decisionCompletionMessageTitle": "Terminer la décision",
   "decisionCompletionMessageLabel": "Message de complétion",
   "decisionCompletionMessageSaveFailed": "Impossible d'enregistrer le message de complétion.",
