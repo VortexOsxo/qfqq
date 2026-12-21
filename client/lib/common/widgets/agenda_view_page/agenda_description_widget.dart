@@ -2,14 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qfqq/common/utils/fromatting.dart';
-import 'package:qfqq/common/utils/get_status_ui.dart';
 import 'package:qfqq/common/utils/is_id_valid.dart';
 import 'package:qfqq/common/utils/platform.dart';
 import 'package:qfqq/common/view_models/agenda_view_model.dart';
 import 'package:qfqq/common/widgets/details_attribute_widget.dart';
 import 'package:qfqq/common/widgets/details_list_widget.dart';
 import 'package:qfqq/common/widgets/navigation/navigation_text_button.dart';
-import 'package:qfqq/common/widgets/status_chip.dart';
 import 'package:qfqq/generated/l10n.dart';
 
 class AgendaDescriptionWidget extends ConsumerWidget {
@@ -40,11 +38,6 @@ class AgendaDescriptionWidget extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          StatusChip(
-            statusUIData: getMeetingAgendaStatusUI(S.of(context), agenda.status),
-            alignement: Alignment.centerRight,
-          ),
-          SizedBox(height: 8),
           DetailsAttributeWidget(
             label: loc.attributeGoals,
             value: agenda.goals ?? loc.commonNoGoalsSet,

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:qfqq/common/utils/get_status_ui.dart';
 import 'package:qfqq/common/view_models/project_view_page_view_model.dart';
 import 'package:qfqq/common/widgets/projects/project_content_widget.dart';
+import 'package:qfqq/common/widgets/reusables/title_with_status.dart';
 import 'package:qfqq/desktop/widgets/projects/project_view_control.dart';
 import 'package:qfqq/generated/l10n.dart';
 import 'package:qfqq/common/widgets/project_view_page/project_description_widget.dart';
@@ -60,23 +62,13 @@ class _ProjectViewPageView extends StatelessWidget {
   }
 
   Widget _buildTopCard(BuildContext context) {
-    final theme = Theme.of(context);
     final project = vm.project!;
 
     return Padding(
       padding: const EdgeInsets.all(8),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            '${project.number}: ${project.title}',
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 24,
-              color: theme.primaryColor,
-            ),
-          ),
-        ],
+      child: TitleWithStatus(
+        title: '${project.number}: ${project.title}',
+        uiData: getProjectStatusUI(S.of(context), project.status),
       ),
     );
   }

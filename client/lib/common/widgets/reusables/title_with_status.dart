@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:qfqq/common/theme/styles.dart';
 import 'package:qfqq/common/utils/get_status_ui.dart';
-import 'package:qfqq/common/widgets/icon_status_chip.dart';
+import 'package:qfqq/common/widgets/status_chip.dart';
 
 class TitleWithStatus extends StatelessWidget {
   final String title;
@@ -17,15 +17,14 @@ class TitleWithStatus extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Expanded(
-          child: Text(
-            title,
-            maxLines: 2,
-            style: pageTitleTextStyle(theme),
-          ),
+          child: Text(title, maxLines: 2, style: pageTitleTextStyle(theme)),
         ),
         Transform.translate(
-          offset: const Offset(0, -10),
-          child: IconStatusChip(statusUIData: uiData, iconSize: 20),
+          offset: const Offset(5, -5),
+          child: StatusChip(
+            statusUIData: uiData,
+            alignement: Alignment.centerRight,
+          ),
         ),
       ],
     );

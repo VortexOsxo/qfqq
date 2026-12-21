@@ -4,7 +4,7 @@ import 'package:qfqq/common/view_models/project_view_page_view_model.dart';
 import 'package:qfqq/common/widgets/projects/project_content_widget.dart';
 import 'package:qfqq/common/widgets/project_view_page/project_description_widget.dart';
 import 'package:qfqq/desktop/widgets/projects/project_view_control.dart';
-import 'package:qfqq/mobile/widgets/title_with_status.dart';
+import 'package:qfqq/common/widgets/reusables/title_with_status.dart';
 import 'package:qfqq/generated/l10n.dart';
 
 class ProjectViewPage extends StatelessWidget {
