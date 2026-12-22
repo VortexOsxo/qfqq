@@ -31,7 +31,13 @@ class MobileRouterBuilder extends RouterBuilder {
     return GoRoute(
       path: path,
       onExit: onExit,
-      pageBuilder: (c, s) => MaterialPage(key: s.pageKey, child: builder(c, s)),
+      pageBuilder: (c, s) => MaterialPage(
+        key: s.pageKey,
+        child: ColoredBox(
+          color: Theme.of(c).scaffoldBackgroundColor,
+          child: builder(c, s),
+        ),
+      ),
     );
   }
 
