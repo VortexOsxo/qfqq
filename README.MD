@@ -204,3 +204,11 @@ flutter pub get
 flutter build windows --release --dart-define-from-file=env/prod.json
 dart run msix:create
 ```
+
+## Build Android
+
+Need to make sure the key is already set up
+
+```
+flutter build appbundle --release --dart-define-from-file=env/prod.json
+```

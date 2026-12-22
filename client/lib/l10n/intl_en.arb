@@ -580,7 +580,7 @@
   "commonFormsPasswordsDoNotMatch": "The passwords do not match",
 
   "commonDecision": "Decision",
-  "commonHistoryAndComments": "History and Comments",
+  "commonHistoryAndComments": "Activity",
   "commonObjectDecisions": "Decisions",
   "commonObjectReports": "Reports",
   "commonObjectInfo": "Info",
