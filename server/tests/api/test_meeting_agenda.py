@@ -1,3 +1,5 @@
+from datetime import datetime, timezone
+
 from flaskr.services.notifications.notification_type import NotificationType
 from flaskr.database.handlers import NotificationDataHandler
 from flaskr.database.postgres import read_query
@@ -212,6 +214,40 @@ def test_put_planned_meeting_rejects_missing_or_invalid_date(client, meeting_dat
     assert "meetingDate" in response.get_json()
 
 
+@pytest.mark.parametrize("missing_field", ["goals", "meetingDate", "meetingLocation", "animatorId"])
+def test_patch_draft_to_planned_rejects_missing_required_field(client, missing_field):
+    headers = get_auth_headers(client)
+    draft = {
+        "title": "Incomplete Draft",
+        "status": "draft",
+        "meetingDate": "2026-10-20T15:00:00+00:00",
+        "goals": "Discuss X",
+        "meetingLocation": "Room A",
+        "animatorId": 1,
+        "participantsIds": [1],
+        "themes": [],
+    }
+    del draft[missing_field]
+    create_response = client.post("/meeting-agendas", json=draft, headers=headers)
+    assert create_response.status_code == 201
+    meeting_id = create_response.get_json()["id"]
+
+    response = client.patch(
+        f"/meeting-agendas/{meeting_id}/status",
+        json={"status": "planned"},
+        headers=headers,
+    )
+
+    assert response.status_code == 404
+    assert missing_field in response.get_json()
+    meeting_response = client.get(f"/meeting-agendas/{meeting_id}", headers=headers)
+    assert meeting_response.status_code == 200
+    assert meeting_response.get_json()["status"] == "draft"
+    assert NotificationDataHandler.get_notification_targets(
+        1, meeting_id, NotificationType.MeetingStart.value
+    ) == []
+
+
 def test_patch_draft_to_planned_accepts_utc_meeting_date(client):
     headers = get_auth_headers(client)
     create_response = client.post(
@@ -238,6 +274,12 @@ def test_patch_draft_to_planned_accepts_utc_meeting_date(client):
     )
 
     assert response.status_code == 204, response.get_json()
+    meeting_response = client.get(f"/meeting-agendas/{meeting_id}", headers=headers)
+    assert meeting_response.status_code == 200
+    assert meeting_response.get_json()["status"] == "planned"
+    assert len(NotificationDataHandler.get_notification_targets(
+        1, meeting_id, NotificationType.MeetingStart.value
+    )) == 1
 
 
 def test_patch_meeting_status_to_ongoing_removes_meeting_start_notification(client):

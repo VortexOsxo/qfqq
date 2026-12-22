@@ -129,6 +129,12 @@ def create_meeting_review(objective, smoothRunning, preparation, length, respect
 @meeting_agendas_bp.patch("/<string:id>/status")
 @input_middleware(LambdaBuilder(("status", LiteralValidator(MeetingAgendaStatus))))
 def patch_meeting_agenda_status(status, id: str):
+    if status == "planned":
+        meeting = MeetingDataHandler.get_meeting_agenda(id)
+        meeting.status = "planned"
+        res, errors = CreateMeetingAgendaBuilder().build(meeting.to_dict())
+        if not res: return jsonify(errors), 404
+
     result = MeetingDataHandler.update_meeting_status(id, status)
     if not result:
         return jsonify({"error": "Meeting agenda not found"}), 404
